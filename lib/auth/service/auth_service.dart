@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../base/res/base_url.dart';
+import '../../cart/controllers/cart_controller.dart';
 import '../../base/utils/snackbar.dart';
 import '../views/sign_in.dart';
 
@@ -126,6 +127,9 @@ class AuthService extends GetxController {
     await prefs.remove('remember_me');
     await prefs.remove('token_expiry');
     await prefs.remove('user_id');
+
+    // Don't show the previous user's cart to the next one.
+    if (Get.isRegistered<CartController>()) CartController.to.clearLocalCart();
 
     _isAuthenticated.value = false;
     _tokenRefreshTimer?.cancel();

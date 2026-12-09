@@ -1,15 +1,17 @@
 import 'package:ecom_app/base/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:heroine/heroine.dart';
 
 import '../../base/bottom_nav_bar.dart';
 import '../../base/res/styles/app_styles.dart';
+import '../../base/widgets/product_image_viewer.dart';
 import '../../base/utils/snackbar.dart';
 import '../../home/views/home_screen.dart';
+import '../../products/views/product_detail.dart';
 import '../controllers/cart_controller.dart';
 import '../models/cart_model.dart';
 import 'checkout_screen.dart';
-
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -19,15 +21,14 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-   late CartController cartController;
+  late CartController cartController;
 
   final TextEditingController promoCodeController = TextEditingController();
-  
 
   @override
   void initState() {
     super.initState();
-    cartController = Get.put(CartController());
+    cartController = CartController.to;
     // Fetch cart items when screen loads
     _loadCartItems();
   }
@@ -37,61 +38,63 @@ class _CartScreenState extends State<CartScreen> {
   //   setState(() {});
   // }
 
+  Future<void> _updateQuantity(int cartId, int newQuantity) async {
+    if (newQuantity < 1) return;
 
-
- Future<void> _updateQuantity(int cartId, int newQuantity) async {
-  if (newQuantity < 1) return;
-
-  final success = await cartController.updateCartItem(cartId, newQuantity);
-  if (!success) {
-    showFailureSnackbar(cartController.errorMessage ?? "Failed to update quantity");
+    final success = await cartController.updateCartItem(cartId, newQuantity);
+    if (!success) {
+      showFailureSnackbar(
+          cartController.errorMessage ?? "Failed to update quantity");
+    }
+    // No need for setState() - GetX will handle UI updates automatically
   }
-  // No need for setState() - GetX will handle UI updates automatically
-}
 
-Future<void> _removeItem(CartModel item) async {
-  if (item.id == null) return;
-  
-  final success = await cartController.removeFromCart(item.id!);
-  if (success) {
-    showSuccessSnackbar("${item.product?.title ?? 'Item'} removed from cart");
-  } else {
-    showFailureSnackbar(cartController.errorMessage ?? "Failed to remove item");
+  Future<void> _removeItem(CartModel item) async {
+    if (item.id == null) return;
+
+    final success = await cartController.removeFromCart(item.id!);
+    if (success) {
+      showSuccessSnackbar("${item.product?.title ?? 'Item'} removed from cart");
+    } else {
+      showFailureSnackbar(
+          cartController.errorMessage ?? "Failed to remove item");
+    }
+    // No need for setState() - GetX will handle UI updates automatically
   }
-  // No need for setState() - GetX will handle UI updates automatically
-}
 
-Future<void> _loadCartItems() async {
-  await cartController.fetchCartItems();
-  // No need for setState() - GetX will handle UI updates automatically
-}
+  Future<void> _loadCartItems() async {
+    await cartController.fetchCartItems();
+    // No need for setState() - GetX will handle UI updates automatically
+  }
 
   double getCartSubTotal() => cartController.totalPrice;
 
   String getImageUrl(CartModel item) {
     // Try to get image from imageUrls first, then from images
-    if (item.product?.imageUrls != null && item.product!.imageUrls!.isNotEmpty) {
+    if (item.product?.imageUrls != null &&
+        item.product!.imageUrls!.isNotEmpty) {
       return item.product!.imageUrls!.first;
-    } else if (item.product?.imageUrls != null && item.product!.imageUrls!.isNotEmpty) {
+    } else if (item.product?.imageUrls != null &&
+        item.product!.imageUrls!.isNotEmpty) {
       return item.product!.imageUrls!.first ?? '';
     }
     return '';
   }
 
   double parsePrice(String priceString) {
-  // Remove currency symbols and commas
-  final cleaned = priceString.replaceAll(RegExp(r'[^\d.]'), '');
-  return double.tryParse(cleaned) ?? 0.0;
-}
-
-double getItemPrice(CartModel item) {
-  if (item.product?.discountPrice != null) {
-    return parsePrice(item.product!.discountPrice!);
-  } else if (item.product?.originalPrice != null) {
-    return parsePrice(item.product!.originalPrice!);
+    // Remove currency symbols and commas
+    final cleaned = priceString.replaceAll(RegExp(r'[^\d.]'), '');
+    return double.tryParse(cleaned) ?? 0.0;
   }
-  return 0.0;
-}
+
+  double getItemPrice(CartModel item) {
+    if (item.product?.discountPrice != null) {
+      return parsePrice(item.product!.discountPrice!);
+    } else if (item.product?.originalPrice != null) {
+      return parsePrice(item.product!.originalPrice!);
+    }
+    return 0.0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,53 +106,58 @@ double getItemPrice(CartModel item) {
         title: Text("My Cart", style: AppStyles.headLineStyle2),
         centerTitle: true,
         actions: [
-          if (cartController.cartItems.isNotEmpty)
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: _loadCartItems,
-            ),
+          Obx(() => cartController.cartItems.isEmpty
+              ? const SizedBox.shrink()
+              : IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: _loadCartItems,
+                )),
         ],
       ),
       body: Obx(() {
         if (cartController.isLoading.value) {
-    return  Center(child: CircularProgressIndicator(color: AppStyles.primaryColor,));
-  }
+          return Center(
+              child: CircularProgressIndicator(
+            color: AppStyles.primaryColor,
+          ));
+        }
 
-  if (cartController.cartItems.isEmpty) {
-    return _buildEmptyCart();
-  
-        } return Column(
-                  children: [
-                    Expanded(
-                      child: RefreshIndicator(
-                        color: AppStyles.primaryColor,
-                        onRefresh: _loadCartItems,
-                        child: ListView.builder(
-                          itemCount: cartController.cartItems.length,
-                          itemBuilder: (context, index) {
-                            final item = cartController.cartItems[index];
-                            return Dismissible(
-                              key: ValueKey(item.id),
-                              background: Container(
-                                color: Colors.red,
-                                alignment: Alignment.centerRight,
-                                padding: const EdgeInsets.only(right: 20),
-                                child: const Icon(Icons.delete, color: Colors.white),
-                              ),
-                              direction: DismissDirection.endToStart,
-                              confirmDismiss: (_) async {
-                                return await _showDeleteConfirmation(item);
-                              },
-                              child: _buildCartItem(item, index),
-                            );
-                          },
-                        ),
+        if (cartController.cartItems.isEmpty) {
+          return _buildEmptyCart();
+        }
+        return Column(
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                color: AppStyles.primaryColor,
+                onRefresh: _loadCartItems,
+                child: ListView.builder(
+                  itemCount: cartController.cartItems.length,
+                  itemBuilder: (context, index) {
+                    final item = cartController.cartItems[index];
+                    return Dismissible(
+                      key: ValueKey(item.id),
+                      background: Container(
+                        color: Colors.red,
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 20),
+                        child: const Icon(Icons.delete, color: Colors.white),
                       ),
-                    ),
-                    _buildCartSummary(),
-                  ],
-                );
-  }),);
+                      direction: DismissDirection.endToStart,
+                      confirmDismiss: (_) async {
+                        return await _showDeleteConfirmation(item);
+                      },
+                      child: _buildCartItem(item, index),
+                    );
+                  },
+                ),
+              ),
+            ),
+            _buildCartSummary(),
+          ],
+        );
+      }),
+    );
   }
 
   Widget _buildEmptyCart() {
@@ -201,24 +209,43 @@ double getItemPrice(CartModel item) {
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.network(
-                  getImageUrl(item),
-                  width: 100,
-                  height: 100,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
+              GestureDetector(
+                onTap: item.product == null
+                    ? null
+                    : () => Get.to(
+                          () => ProductDetail(
+                            productId: item.product!.id,
+                            heroImageUrl: getImageUrl(item),
+                          ),
+                          transition: Transition.rightToLeftWithFade,
+                          duration: const Duration(milliseconds: 500),
+                        ),
+                child: Heroine(
+                  tag: productHeroTag(item.product?.id ?? -1),
+                  motion: productHeroMotion,
+                  flightShuttleBuilder: productHeroShuttle,
+                  // Same product can be in the cart in several sizes/colours.
+                  duplicatePolicy: DuplicateHeroinePolicy.first,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      getImageUrl(item),
                       width: 100,
                       height: 100,
-                      color: AppStyles.whiteSmokeColor,
-                      child: Icon(
-                        Icons.image_not_supported,
-                        color: AppStyles.textColor,
-                      ),
-                    );
-                  },
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 100,
+                          height: 100,
+                          color: AppStyles.whiteSmokeColor,
+                          child: Icon(
+                            Icons.image_not_supported,
+                            color: AppStyles.textColor,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -253,7 +280,7 @@ double getItemPrice(CartModel item) {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        if (item.product?.discountPrice != null && 
+                        if (item.product?.discountPrice != null &&
                             item.product?.originalPrice != null)
                           Text(
                             "\$${item.product!.originalPrice}",
@@ -268,8 +295,8 @@ double getItemPrice(CartModel item) {
                           "\$${getItemPrice(item).toStringAsFixed(2)}",
                           style: AppStyles.textStyle.copyWith(
                             fontWeight: FontWeight.bold,
-                            color: item.product?.discountPrice != null 
-                                ? AppStyles.primaryColor 
+                            color: item.product?.discountPrice != null
+                                ? AppStyles.primaryColor
                                 : AppStyles.textColor,
                           ),
                         ),
@@ -292,7 +319,9 @@ double getItemPrice(CartModel item) {
       children: [
         GestureDetector(
           onTap: () {
-            if (item.quantity != null && item.quantity! > 1 && item.id != null) {
+            if (item.quantity != null &&
+                item.quantity! > 1 &&
+                item.id != null) {
               _updateQuantity(item.id!, item.quantity! - 1);
             }
           },
@@ -338,7 +367,7 @@ double getItemPrice(CartModel item) {
       ],
     );
   }
- 
+
   Widget _buildCartSummary() {
     return Container(
       padding: const EdgeInsets.all(20),

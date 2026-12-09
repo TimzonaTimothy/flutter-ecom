@@ -22,6 +22,7 @@ class MyRequest {
   int successCode;
   String baseURL;
   bool showToast = true;
+  bool _retryingAfterRefresh = false;
   http.Response? returnResponseEvenOnError;
 
   MyRequest(
@@ -133,43 +134,41 @@ Future<bool> refreshAccessToken() async {
     returnResponseEvenOnError = response;
 
     if (response.statusCode != successCode) {
-      // not success
-      String message = jsonDecode(response.body)['detail'] ?? "";
-      if (showToast && (response.statusCode != 401)) {
-        // showFailureSnackbar(message);
-        showFailureSnackbar(
-          message,
-        );
+      String message = 'Request failed. Please try again.';
+      try {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map) {
+          message = (decoded['detail'] ?? decoded['message'] ?? message).toString();
+        }
+      } catch (_) {
+        // Proxies can return a non-JSON error page.
       }
-
+      if (showToast && response.statusCode != 401) {
+        showFailureSnackbar(message);
+      }
       if (auth && response.statusCode == 401) {
-        // refetch the access token and try again
-        bool refetchResp = await refreshAccessToken();
-        if (refetchResp) {
-          method = method.toLowerCase();
-          if (method == "post") {
-            postApi();
-          } else if (method == "get") {
-            getApi();
-          } else if (method == "put") {
-            putApi();
-          } else if (method == "patch") {
-            patchApi();
-          } else if (method == "delete") {
-            deleteApi();
-          } else {}
-        } else {
-          if (showToast) {
-            // showFailureSnackbar(
-            //     'Session expired please login again');
-            showFailureSnackbar(
-              'Session expired please login again',
-            );
-          }
+        if (_retryingAfterRefresh) {
           await AuthService.instance.removeTokens();
-          // await UserController.instance.removeUser();
-          // toLogin();
           return null;
+        }
+        _retryingAfterRefresh = true;
+        try {
+          if (await refreshAccessToken()) {
+            switch (method.toLowerCase()) {
+              case 'post':
+                return await postApi();
+              case 'get':
+                return await getApi();
+              case 'put':
+                return await putApi();
+              case 'patch':
+                return await patchApi();
+              case 'delete':
+                return await deleteApi();
+            }
+          }
+        } finally {
+          _retryingAfterRefresh = false;
         }
       }
       return null;

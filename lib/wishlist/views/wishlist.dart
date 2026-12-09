@@ -202,7 +202,7 @@ class _WishListScreenState extends State<WishListScreen> {
           onTap: () {
             if (product.id != null) {
               Get.to(
-                () => ProductDetail(productId: product.id!),
+                () => ProductDetail(productId: product.id!, heroImageUrl: imageUrl),
                 transition: Transition.rightToLeftWithFade,
                 duration: const Duration(milliseconds: 500),
               );

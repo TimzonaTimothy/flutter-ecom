@@ -3,6 +3,7 @@ import '../models/order_model.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../cart/views/cart_screen.dart';
 import '../service/order_service.dart';
+import '../../base/utils/snackbar.dart';
 
 class OrderController extends GetxController {
   final reorderingIds = <int>{}.obs;
@@ -13,7 +14,7 @@ class OrderController extends GetxController {
     try {
       final result = await OrderService.buyAgain(orderId);
       if (result == null) {
-        Get.snackbar('Could not reorder', 'Please try again.');
+        showFailureSnackbar('Please try again.', title: 'Could not reorder');
         return;
       }
       final added = (result['added'] as List).length;
@@ -25,14 +26,15 @@ class OrderController extends GetxController {
         }
         Get.to(() => const CartScreen());
       }
-      Get.snackbar(
-        added > 0
+      (added > 0 ? showSuccessSnackbar : showInfoSnackbar)(
+        '$added added, $inCart already in your cart, $skipped unavailable. Review current prices before checkout.',
+        title: added > 0
             ? 'Added to cart'
             : (inCart > 0 ? 'Items already in cart' : 'No items added'),
-        '$added added, $inCart already in your cart, $skipped unavailable. Review current prices before checkout.',
       );
     } catch (_) {
-      Get.snackbar('Could not reorder', 'Check your cart before trying again.');
+      showFailureSnackbar('Check your cart before trying again.',
+          title: 'Could not reorder');
     } finally {
       reorderingIds.remove(orderId);
     }

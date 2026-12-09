@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'retention_preferences_card.dart';
 import 'dart:io';
 
 import 'package:ecom_app/base/utils/snackbar.dart';
@@ -710,6 +711,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             : ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 children: [
+                  const RetentionPreferencesCard(),
+                  const SizedBox(height: 16),
                   Card(
                     color: AppStyles.whiteColor.withOpacity(0.7),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

@@ -24,6 +24,7 @@ import '../../products/views/product_list_by_category.dart';
 import '../../wishlist/controllers/wishlist_controller.dart';
 import 'location_screen.dart';
 import '../../products/views/product_search_screen.dart';
+import '../../base/utils/snackbar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -65,12 +66,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (!Get.isRegistered<NotificationController>()) {
-      Get.put(NotificationController(),
-          permanent: true); 
+      Get.put(NotificationController(), permanent: true);
     }
     if (!Get.isRegistered<AddressController>()) {
-      Get.put(AddressController(),
-          permanent: true); 
+      Get.put(AddressController(), permanent: true);
     }
     wishlistController = Get.find<WishlistController>();
 
@@ -79,8 +78,6 @@ class _HomeScreenState extends State<HomeScreen> {
     notificationController = Get.find<NotificationController>();
 
     addressController = Get.find<AddressController>();
-
-
 
     // Simulate a delay like fetching from API
     Future.delayed(const Duration(seconds: 3), () {
@@ -91,7 +88,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
   }
-
 
   Future<void> _onRefresh() async {
     try {
@@ -116,8 +112,8 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to refresh data: $e',
-          backgroundColor: Colors.red, colorText: AppStyles.whiteColor);
+      showFailureSnackbar("Couldn't refresh. Pull down to try again.");
+      debugPrint('Failed to refresh data: $e');
       if (mounted) {
         setState(() {
           isLoading = false;
@@ -165,22 +161,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(
                       width: MediaQuery.of(context).size.width * 0.5,
                       child: GetX<AddressController>(
-  init: AddressController.to,
-  builder: (controller) {
-    final address = controller.selectedAddress.value?.address;
+                        init: AddressController.to,
+                        builder: (controller) {
+                          final address =
+                              controller.selectedAddress.value?.address;
 
-    return Text(
-      address ?? "Please select a location",
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontWeight: FontWeight.w500,
-        fontSize: 16,
-        color: AppStyles.primaryColor,
-      ),
-    );
-  },
-),
+                          return Text(
+                            address ?? "Please select a location",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                              color: AppStyles.primaryColor,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -193,10 +190,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               // Get.to(const NotificationScreen());
               Get.to(
-          () => NotificationScreen(),
-          transition: Transition.rightToLeftWithFade,
-          duration: const Duration(milliseconds: 500),
-        );
+                () => NotificationScreen(),
+                transition: Transition.rightToLeftWithFade,
+                duration: const Duration(milliseconds: 500),
+              );
             },
             child: Container(
               padding: const EdgeInsets.all(10),
@@ -223,11 +220,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       backgroundColor: AppStyles.bgColor,
       body: RefreshIndicator(
-         color: AppStyles.primaryColor,
+        color: AppStyles.primaryColor,
         backgroundColor: AppStyles.bgColor,
         onRefresh: _onRefresh,
         child: ListView(
-
           padding: const EdgeInsets.only(bottom: 20),
           shrinkWrap: true,
           children: [
@@ -338,14 +334,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (categoryController.isLoading.value) {
                   return const CategoryShimmer();
                 }
-        
+
                 final items = categoryController.categories.map((category) {
                   return {
                     'label': category.title,
                     'image': category.image,
                   };
                 }).toList();
-        
+
                 return CategoryScroller(
                   items: items,
                   onTap: (label) {
@@ -452,7 +448,8 @@ class _HomeScreenState extends State<HomeScreen> {
             oldPrice: product.originalPrice ?? '0',
             onTap: () {
               Get.to(
-                () => ProductDetail(productId: product.id),
+                () => ProductDetail(
+                    productId: product.id, heroImageUrl: imageUrl),
                 transition: Transition.rightToLeftWithFade,
                 duration: const Duration(milliseconds: 800),
               );
@@ -463,6 +460,3 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 }
-
-
-

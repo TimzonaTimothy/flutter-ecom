@@ -27,7 +27,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   //change index
   int _selectedindex = 0;
-  final CartController cartController = Get.put(CartController());
+  final CartController cartController = CartController.to;
   final WishlistController wishlistController = Get.put(WishlistController());
 
 @override

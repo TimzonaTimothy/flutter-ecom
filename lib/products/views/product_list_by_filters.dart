@@ -246,7 +246,7 @@ class ProductListByFilters extends StatelessWidget {
                     oldPrice: product.discountPrice?.toString() ?? '0',
                     
                     onTap: () {
-                      Get.to(() => ProductDetail(productId: product.id),
+                      Get.to(() => ProductDetail(productId: product.id, heroImageUrl: imageUrl),
                           transition: Transition.rightToLeftWithFade,
                           duration: const Duration(milliseconds: 500));
                     },

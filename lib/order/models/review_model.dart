@@ -6,6 +6,9 @@ class ReviewModel {
   final double rating;
   final DateTime createdAt;
 
+  /// Reviewer display name from the API (e.g. "Amaka O."), if provided.
+  final String? userName;
+
   ReviewModel({
     this.id,
     required this.productId,
@@ -13,6 +16,7 @@ class ReviewModel {
     required this.review,
     required this.rating,
     required this.createdAt,
+    this.userName,
   });
 
   factory ReviewModel.fromJson(Map<String, dynamic> json) {
@@ -23,6 +27,7 @@ class ReviewModel {
       review: json['review'] as String? ?? '',
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       createdAt: DateTime.parse(json['created_date'] as String),
+      userName: json['user_name'] as String?,
     );
   }
 

@@ -6,12 +6,16 @@ import 'package:ecom_app/base/widgets/app_double_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:get/get.dart';
+import 'package:heroine/heroine.dart';
 
 import '../../base/res/styles/app_styles.dart';
 import '../../base/utils/my_request.dart';
 import '../../base/widgets/product_card.dart';
+import '../../base/widgets/product_image_viewer.dart';
+import '../../base/widgets/retry_network_image.dart';
 import '../../base/widgets/product_shimmer.dart';
 import '../../cart/controllers/cart_controller.dart';
+import '../../cart/models/cart_model.dart';
 import '../../cart/models/create_cart_model.dart';
 import '../../order/controllers/review_controller.dart';
 import '../../order/models/review_model.dart';
@@ -24,9 +28,14 @@ import '../models/product_model.dart';
 class ProductDetail extends StatefulWidget {
   final int productId;
 
+  /// Image already shown by the screen we came from. Displayed while the
+  /// product is still loading so the heroine transition has a landing spot.
+  final String? heroImageUrl;
+
   const ProductDetail({
     super.key,
     required this.productId,
+    this.heroImageUrl,
   });
 
   @override
@@ -40,33 +49,49 @@ class _ProductDetailState extends State<ProductDetail> {
   int selectedImageIndex = 0;
   String isSelectedSize = "";
   String isSelectedColor = "";
-  bool isLoading = true;
+  bool isLoading = true; // similar products loading
+  List<ProductModel> similarProducts = [];
   bool isLoadingProduct = false;
   bool isLoadingReviews = false;
+  bool isUpdatingCart = false; // add/remove-from-cart button spinner
 
   final ReviewController reviewController = Get.put(ReviewController());
 
   @override
   void initState() {
     super.initState();
-    Get.put(CartController());
     _fetchProductById(widget.productId);
     _fetchReviews(widget.productId);
   }
 
   void _initializeWithProduct() {
-    // Fetch similar products
-    Future.delayed(Duration.zero, () {
-      ProductsController.instance.getProduct();
-    });
+    _fetchSimilarProducts();
+  }
 
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    });
+  /// Up to 6 random products from the same category, from the API.
+  Future<void> _fetchSimilarProducts() async {
+    final categoryId = currentProduct?.category.id;
+    if (categoryId == null) {
+      if (mounted) setState(() => isLoading = false);
+      return;
+    }
+    try {
+      final body = await MyRequest(
+              'products/recommendations/?category=$categoryId', {}, false)
+          .getApi();
+      final list = body == null
+          ? <ProductModel>[]
+          : (jsonDecode(body) as List)
+              .map(
+                  (json) => ProductModel.fromJson(json as Map<String, dynamic>))
+              .where((p) => p.id != widget.productId)
+              .toList();
+      if (mounted) setState(() => similarProducts = list);
+    } catch (e) {
+      debugPrint('Failed to load similar products: $e');
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
   }
 
   Future<void> _fetchProductById(int productId) async {
@@ -129,14 +154,12 @@ class _ProductDetailState extends State<ProductDetail> {
     }
   }
 
-  bool _isInCart() {
-    final cartItems = CartController.to.cartItems;
+  CartModel? _cartLine() => currentProduct == null
+      ? null
+      : CartController.to.findItem(currentProduct!.id,
+          size: isSelectedSize, color: isSelectedColor);
 
-    return cartItems.any((item) =>
-        item.product?.id == currentProduct?.id &&
-        (item.size ?? '') == isSelectedSize &&
-        (item.color ?? '') == isSelectedColor);
-  }
+  bool _isInCart() => _cartLine() != null;
 
   @override
   Widget build(BuildContext context) {
@@ -153,9 +176,16 @@ class _ProductDetailState extends State<ProductDetail> {
             onPressed: () => Get.back(),
           ),
         ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: widget.heroImageUrl == null
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 20),
+                children: [
+                  _buildHeroImage(widget.heroImageUrl!),
+                  const SizedBox(height: 32),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+              ),
       );
     }
 
@@ -214,58 +244,55 @@ class _ProductDetailState extends State<ProductDetail> {
           children: [
             Stack(
               children: [
-                Hero(
-                  tag: widget.productId,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.network(
-                      imageList.isNotEmpty
-                          ? imageList[selectedImageIndex]
-                          : 'https://via.placeholder.com/300',
-                      height: 300,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                GestureDetector(
+                  onTap: () => ProductImageViewer.open(
+                    context,
+                    images: imageList,
+                    heroTag: productHeroTag(widget.productId),
+                    initialIndex: selectedImageIndex,
+                    onIndexChanged: (index) {
+                      if (mounted) setState(() => selectedImageIndex = index);
+                    },
+                  ),
+                  child: _buildHeroImage(
+                    imageList.isNotEmpty
+                        ? imageList[selectedImageIndex]
+                        : (widget.heroImageUrl ??
+                            'https://via.placeholder.com/300'),
                   ),
                 ),
-                Positioned(
-                  bottom: 10,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    height: 70,
-                    decoration: BoxDecoration(
-                        color: AppStyles.whiteColor,
-                        borderRadius: BorderRadius.circular(10)),
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      itemCount: imageList.length,
-                      itemBuilder: (context, index) {
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              selectedImageIndex = index;
-                            });
-                          },
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: Image.network(
-                              imageList[index],
-                              width: 60,
-                              height: 60,
-                              fit: BoxFit.cover,
-                            ),
+                // Only worth showing when there's more than one image.
+                if (imageList.length > 1)
+                  Positioned(
+                    bottom: 10,
+                    left: 10,
+                    right: 10,
+                    // Center + a horizontal scroll view: the strip shrinks to
+                    // fit its thumbnails and only scrolls when they overflow.
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: AppStyles.whiteColor,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var index = 0;
+                                  index < imageList.length;
+                                  index++) ...[
+                                if (index > 0) const SizedBox(width: 5),
+                                _buildThumbnail(index),
+                              ],
+                            ],
                           ),
-                        );
-                      },
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(width: 5),
+                        ),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -451,82 +478,81 @@ class _ProductDetailState extends State<ProductDetail> {
               ],
             ),
             const Spacer(),
-            ElevatedButton.icon(
-              onPressed: () async {
-                if (currentProduct == null) return;
+            // Obx: the label follows the shared cart, wherever it changes.
+            Obx(() => ElevatedButton.icon(
+                  onPressed: () async {
+                    if (currentProduct == null || isUpdatingCart) return;
 
-                if ((currentProduct!.sizes?.isNotEmpty ?? false) &&
-                    isSelectedSize.isEmpty) {
-                  showFailureSnackbar("Please select a size");
-                  return;
-                }
+                    if ((currentProduct!.sizes?.isNotEmpty ?? false) &&
+                        isSelectedSize.isEmpty) {
+                      showFailureSnackbar("Please select a size");
+                      return;
+                    }
 
-                if ((currentProduct!.colors?.isNotEmpty ?? false) &&
-                    isSelectedColor.isEmpty) {
-                  showFailureSnackbar("Please select a color");
-                  return;
-                }
+                    if ((currentProduct!.colors?.isNotEmpty ?? false) &&
+                        isSelectedColor.isEmpty) {
+                      showFailureSnackbar("Please select a color");
+                      return;
+                    }
 
-                final cartItem = CreateCartModel(
-                  product: currentProduct!.id,
-                  size: isSelectedSize.isNotEmpty ? isSelectedSize : null,
-                  color: isSelectedColor.isNotEmpty ? isSelectedColor : null,
-                  quantity: 1,
-                );
+                    final cartItem = CreateCartModel(
+                      product: currentProduct!.id,
+                      size: isSelectedSize.isNotEmpty ? isSelectedSize : null,
+                      color:
+                          isSelectedColor.isNotEmpty ? isSelectedColor : null,
+                      quantity: 1,
+                    );
 
-                setState(() => isLoading = true);
-                bool success = false;
+                    setState(() => isUpdatingCart = true);
+                    bool success = false;
 
-                if (_isInCart()) {
-                  final existing = CartController.to.cartItems.firstWhere(
-                      (item) =>
-                          item.product?.id == currentProduct?.id &&
-                          (item.size ?? '') == isSelectedSize &&
-                          (item.color ?? '') == isSelectedColor);
+                    final existing = _cartLine();
+                    if (existing?.id != null) {
+                      // Optimistic: the cart updates immediately.
+                      success =
+                          await CartController.to.removeFromCart(existing!.id!);
+                      success
+                          ? showSuccessSnackbar("Removed from cart!")
+                          : showFailureSnackbar(
+                              CartController.to.errorMessage ??
+                                  "Couldn't remove from cart");
+                    } else {
+                      // addToCart refreshes the cart itself.
+                      success = await CartController.to.addToCart(cartItem);
+                      success
+                          ? showSuccessSnackbar("Added to cart!")
+                          : showFailureSnackbar(
+                              CartController.to.errorMessage ??
+                                  "Couldn't add to cart");
+                    }
 
-                  success =
-                      await CartController.to.removeFromCart(existing.id!);
-                  if (success) {
-                    showSuccessSnackbar("Removed from cart!");
-                    await CartController.to
-                        .fetchCartItems(); // 👈 reload updated cart
-                  }
-                } else {
-                  success = await CartController.to.addToCart(cartItem);
-                  if (success) {
-                    showSuccessSnackbar("Added to cart!");
-                    await CartController.to
-                        .fetchCartItems(); // 👈 reload updated cart
-                  }
-                }
-
-                setState(() => isLoading = false);
-              },
-              icon: Icon(
-                Icons.shopping_bag_outlined,
-                color: AppStyles.whiteColor,
-              ),
-              label: isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                          color: Colors.white, strokeWidth: 2),
-                    )
-                  : Text(
-                      _isInCart() ? "Remove from Cart" : "Add to Cart",
-                      style: AppStyles.headLineStyle3
-                          .copyWith(color: AppStyles.whiteColor),
+                    if (mounted) setState(() => isUpdatingCart = false);
+                  },
+                  icon: Icon(
+                    Icons.shopping_bag_outlined,
+                    color: AppStyles.whiteColor,
+                  ),
+                  label: isUpdatingCart
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2),
+                        )
+                      : Text(
+                          _isInCart() ? "Remove from Cart" : "Add to Cart",
+                          style: AppStyles.headLineStyle3
+                              .copyWith(color: AppStyles.whiteColor),
+                        ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppStyles.primaryColor,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
                     ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppStyles.primaryColor,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-              ),
-            )
+                  ),
+                ))
           ],
         ),
       ),
@@ -552,10 +578,30 @@ class _ProductDetailState extends State<ProductDetail> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (review.userName case final name? when name.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 12,
+                    backgroundColor:
+                        AppStyles.primaryColor.withValues(alpha: .2),
+                    child: Text(name[0].toUpperCase(),
+                        style: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(name,
+                      style: AppStyles.textStyle
+                          .copyWith(fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(review.subject, style: AppStyles.textStyle),
+              Flexible(child: Text(review.subject, style: AppStyles.textStyle)),
               RatingBarIndicator(
                 rating: review.rating,
                 itemBuilder: (context, _) => const Icon(
@@ -588,43 +634,78 @@ class _ProductDetailState extends State<ProductDetail> {
     );
   }
 
-  Widget _buildProductGrid() {
-    return GetBuilder<ProductsController>(
-      builder: (productsController) {
-        final similarProducts = productsController.products
-            .where((p) =>
-                p.id != currentProduct!.id &&
-                p.productType == currentProduct!.productType)
-            .toList();
+  Widget _buildThumbnail(int index) {
+    final selected = index == selectedImageIndex;
+    return GestureDetector(
+      onTap: () => setState(() => selectedImageIndex = index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected ? AppStyles.primaryColor : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: RetryNetworkImage(
+            imageList[index],
+            width: 52,
+            height: 52,
+          ),
+        ),
+      ),
+    );
+  }
 
-        return GridView.count(
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          crossAxisCount: 2,
-          crossAxisSpacing: 15,
-          mainAxisSpacing: 20,
-          childAspectRatio: 0.76,
-          children: similarProducts.map((product) {
-            final imageUrl =
-                (product.imageUrls != null && product.imageUrls!.isNotEmpty)
-                    ? product.imageUrls!.first
-                    : AppMedia.welcomeImage;
-            return ProductCard(
-              productId: product.id,
-              imagePath: imageUrl,
-              title: product.title ?? '',
-              price: product.originalPrice ?? '0',
-              rating: product.rating ?? 0,
-              oldPrice: product.discountPrice ?? '0',
-              onTap: () {
-                Get.to(() => ProductDetail(productId: product.id),
-                    transition: Transition.rightToLeftWithFade,
-                    duration: const Duration(milliseconds: 500));
-              },
-            );
-          }).toList(),
+  Widget _buildHeroImage(String url) {
+    return Heroine(
+      tag: productHeroTag(widget.productId),
+      motion: productHeroMotion,
+      flightShuttleBuilder: productHeroShuttle,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: RetryNetworkImage(
+          url,
+          height: 300,
+          width: double.infinity,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProductGrid() {
+    if (similarProducts.isEmpty) return const SizedBox.shrink();
+    return GridView.count(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      crossAxisCount: 2,
+      crossAxisSpacing: 15,
+      mainAxisSpacing: 20,
+      childAspectRatio: 0.76,
+      children: similarProducts.map((product) {
+        final imageUrl =
+            (product.imageUrls != null && product.imageUrls!.isNotEmpty)
+                ? product.imageUrls!.first
+                : AppMedia.welcomeImage;
+        return ProductCard(
+          productId: product.id,
+          imagePath: imageUrl,
+          title: product.title ?? '',
+          price: product.originalPrice ?? '0',
+          rating: product.rating ?? 0,
+          oldPrice: product.discountPrice ?? '0',
+          onTap: () {
+            Get.to(
+                () => ProductDetail(
+                    productId: product.id, heroImageUrl: imageUrl),
+                transition: Transition.rightToLeftWithFade,
+                duration: const Duration(milliseconds: 500));
+          },
         );
-      },
+      }).toList(),
     );
   }
 }

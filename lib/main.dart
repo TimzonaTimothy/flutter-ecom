@@ -1,4 +1,7 @@
 import 'package:ecom_app/base/res/styles/app_styles.dart';
+import 'package:heroine/heroine.dart';
+import 'package:ecom_app/cart/controllers/cart_controller.dart';
+import 'package:ecom_app/base/utils/app_settings.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -36,8 +39,11 @@ void main() async {
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   prefs = await SharedPreferences.getInstance();
+  await AppSettings.load();
 
   Get.put(AuthService());
+  // One cart for the whole app; screens use CartController.to.
+  Get.put(CartController(), permanent: true);
 
   runApp(const MyApp());
 }
@@ -96,6 +102,7 @@ class MyApp extends StatelessWidget {
       // initialRoute: SplashScreen(),
       home: const SplashScreen(),
       getPages: RouteNames.routes,
+      navigatorObservers: [HeroineController()],
     );
   }
 }

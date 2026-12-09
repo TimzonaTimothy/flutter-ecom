@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../base/res/styles/app_styles.dart';
+import '../../base/utils/app_routes.dart';
 import '../../base/widgets/app_double_text.dart';
 import '../../base/widgets/primary_input.dart';
 import '../controllers/profile_controller.dart';
@@ -17,9 +18,11 @@ class PasswordManagerScreen extends StatefulWidget {
 
 class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
   final ProfileController controller = Get.find<ProfileController>();
-  final TextEditingController currentPasswordController = TextEditingController();
+  final TextEditingController currentPasswordController =
+      TextEditingController();
   final TextEditingController newPasswordController = TextEditingController();
-  final TextEditingController confirmNewPasswordController = TextEditingController();
+  final TextEditingController confirmNewPasswordController =
+      TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -56,7 +59,6 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                 const AppDoubleText(bigText: 'Current Password'),
                 const SizedBox(height: 10),
                 PrimaryInput(
-                  
                   validator: (value) => value == null || value.length < 6
                       ? 'Password must be at least 6 characters'
                       : null,
@@ -68,11 +70,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
-                    onTap: () {
-                      // Implement forgot password logic
-                      Get.snackbar('Info', 'Forgot password feature not implemented yet',
-                          backgroundColor: AppStyles.primaryColor, colorText: AppStyles.whiteColor);
-                    },
+                    onTap: () => Get.toNamed(RouteNames.forgotPassword),
                     child: Text(
                       "Forgot Password?",
                       style: AppStyles.textStyle.copyWith(
@@ -138,12 +136,11 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
               );
               if (success) {
                 showSuccessSnackbar("Password changed successfully");
-                
+
                 Get.back();
               } else {
                 String error = controller.errorMessage.value;
                 showFailureSnackbar(error);
-                
               }
             }
           },

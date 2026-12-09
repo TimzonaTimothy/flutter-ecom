@@ -1,4 +1,3 @@
-
 class UserModel {
   final int id;
   final String email;
@@ -50,7 +49,7 @@ class UserModel {
       'first_name': firstName,
       'last_name': lastName,
       'phone': phone,
-      'gender':gender,
+      'gender': gender,
       'city': city,
       'state': state,
       'country': country,

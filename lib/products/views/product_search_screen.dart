@@ -281,7 +281,7 @@ class SearchScreen extends StatelessWidget {
                   oldPrice: product.discountPrice?.toString() ?? '',
                   onTap: () {
                     Get.to(
-                      () => ProductDetail(productId: product.id),
+                      () => ProductDetail(productId: product.id, heroImageUrl: imageUrl),
                       transition: Transition.rightToLeftWithFade,
                       duration: const Duration(milliseconds: 500),
                     );

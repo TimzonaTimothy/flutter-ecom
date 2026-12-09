@@ -5,6 +5,7 @@ import '../../base/res/styles/app_styles.dart';
 import '../../order/views/review_screen.dart';
 import '../controllers/notification_controller.dart';
 import '../models/notification_models.dart';
+import '../service/notification_navigation.dart';
 
 
 
@@ -477,9 +478,14 @@ class NotificationScreen extends StatelessWidget {
       onTap: () async {
         if (!notification.isRead) {
           await controller.markAsRead(notification.id);
-          if (notification.title.toLowerCase().contains('review')) {
-            Get.to(() => LeaveReviewPage(orderId: notification.orderId));
-          }
+        }
+        final opened = openNotificationDestination({
+          ...notification.data,
+          'notification_type': notification.notificationType,
+          if (notification.orderId != null) 'order_id': notification.orderId,
+        });
+        if (!opened && notification.title.toLowerCase().contains('review') && notification.orderId != null) {
+          Get.to(() => LeaveReviewPage(orderId: notification.orderId));
         }
       },
       child: Container(

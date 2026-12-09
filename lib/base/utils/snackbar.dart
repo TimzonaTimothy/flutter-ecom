@@ -1,28 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import '../widgets/app_toast.dart';
 
-void showSuccessSnackbar(String text, {String? title}) {
-  Get.snackbar(
-    title ?? 'Success', 
-    text,
-    snackPosition: SnackPosition.BOTTOM,
-    backgroundColor: Colors.greenAccent,
-    colorText: Colors.black,
-    duration: Duration(seconds: 2),
-    overlayBlur: 5,
-  );
-}
+// App-wide messages. These show a minimal glass toast (see AppToast); the
+// names are kept from the old Get.snackbar helpers so call sites don't change.
+// No default "Success"/"Error" title: the icon already says that.
 
+void showSuccessSnackbar(String text, {String? title}) =>
+    AppToast.show(text, title: title, type: ToastType.success);
 
-void showFailureSnackbar(String text, {String? title}) {
-  Get.snackbar(
-    title ?? 'Error', 
-    text, 
-    snackPosition: SnackPosition.BOTTOM,
-    backgroundColor: Colors.red,
-    colorText: Colors.white,
-    duration: Duration(seconds: 2),
-    overlayBlur: 5, 
-  );
-}
+void showFailureSnackbar(String text, {String? title}) =>
+    AppToast.show(text, title: title, type: ToastType.error);
 
+void showInfoSnackbar(String text, {String? title}) =>
+    AppToast.show(text, title: title, type: ToastType.info);

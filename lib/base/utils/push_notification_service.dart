@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
+import '../../notification/service/notification_navigation.dart';
+
 import 'package:ecom_app/base/utils/snackbar.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -809,7 +811,7 @@ class PushNotificationService {
       final initialMessage = await _firebase.getInitialMessage();
       if (initialMessage != null) {
         log('App opened from terminated state via notification');
-        await _handleMessage(initialMessage);
+        openNotificationDestination(initialMessage.data);
       }
 
       // Foreground state
@@ -834,7 +836,7 @@ class PushNotificationService {
 
       FirebaseMessaging.onMessageOpenedApp.listen((message) async {
       print('🔥 BACKGROUND MESSAGE OPENED');
-      await _handleMessage(message);
+      openNotificationDestination(message.data);
     });
 
       log('Message listeners setup complete');
@@ -870,6 +872,7 @@ class PushNotificationService {
       log('Notification tapped: ${response.payload}');
       if (response.payload != null) {
         final data = jsonDecode(response.payload!);
+        if (openNotificationDestination(Map<String, dynamic>.from(data))) return;
         final notificationType = data['notification_type'];
         final orderId = data['order_id'];
 
@@ -972,11 +975,11 @@ class PushNotificationService {
       );
 
       await _localNotifications.show(
-        DateTime.now().millisecondsSinceEpoch,
+        DateTime.now().millisecondsSinceEpoch % 0x7fffffff,
         title,
         body,
         NotificationDetails(android: androidDetails, iOS: iosDetails),
-        payload: data?.toString(),
+        payload: data == null ? null : jsonEncode(data),
       );
 
       log('Notification shown: $title');

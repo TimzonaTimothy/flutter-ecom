@@ -1,30 +1,67 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:ecom_app/base/widgets/product_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:heroine/heroine.dart';
 
-import 'package:ecom_app/main.dart';
+const _images = ['https://e.x/1.png', 'https://e.x/2.png', 'https://e.x/3.png'];
+
+Future<List<int>> _openViewer(WidgetTester tester) async {
+  final changes = <int>[];
+  await tester.pumpWidget(MaterialApp(
+    navigatorObservers: [HeroineController()],
+    home: Builder(
+      builder: (context) => Scaffold(
+        body: Center(
+          child: TextButton(
+            onPressed: () => ProductImageViewer.open(
+              context,
+              images: _images,
+              heroTag: productHeroTag(7),
+              onIndexChanged: changes.add,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ),
+  ));
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+  return changes;
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('viewer swipes between images and reports the index',
+      (tester) async {
+    final changes = await _openViewer(tester);
+    expect(find.text('1 / 3'), findsOneWidget);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.fling(find.byType(PageView), const Offset(-400, 0), 1500);
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('2 / 3'), findsOneWidget);
+    expect(changes, [1]);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('close button dismisses the viewer', (tester) async {
+    await _openViewer(tester);
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductImageViewer), findsNothing);
+  });
+
+  testWidgets('dragging an image down dismisses the viewer', (tester) async {
+    await _openViewer(tester);
+    await tester.drag(
+      find.byType(DragDismissable).first,
+      const Offset(0, 400),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductImageViewer), findsNothing);
+  });
+
+  test('product cards, detail and viewer share one tag per product', () {
+    expect(productHeroTag(7), productHeroTag(7));
+    expect(productHeroTag(7), isNot(productHeroTag(8)));
   });
 }

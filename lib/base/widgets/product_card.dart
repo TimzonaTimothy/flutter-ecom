@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:heroine/heroine.dart';
 
 import '../../base/res/styles/app_styles.dart';
 import '../../wishlist/controllers/wishlist_controller.dart';
+import 'product_image_viewer.dart';
+import 'retry_network_image.dart';
 
 class ProductCard extends StatelessWidget {
   final int productId;
@@ -27,9 +30,10 @@ class ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wishlistController = Get.find<WishlistController>();
-    return Obx(() {
+    return Obx(
+      () {
         final bool isFavorite = wishlistController.isFavorite(productId);
-        
+
         return Container(
           decoration: BoxDecoration(
             boxShadow: [
@@ -52,17 +56,19 @@ class ProductCard extends StatelessWidget {
                   onTap: onTap,
                   child: Stack(
                     children: [
-                      Hero(
-                        tag: productId,
-                        child: Container(
-                          height: 150,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            image: DecorationImage(
-                              image: NetworkImage(imagePath),
-                              fit: BoxFit.cover,
-                            ),
+                      Heroine(
+                        tag: productHeroTag(productId),
+                        motion: productHeroMotion,
+                        flightShuttleBuilder: productHeroShuttle,
+                        // The same product may appear in more than one list on
+                        // a screen; fly from the first one instead of throwing.
+                        duplicatePolicy: DuplicateHeroinePolicy.first,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: RetryNetworkImage(
+                            imagePath,
+                            height: 150,
+                            width: double.infinity,
                           ),
                         ),
                       ),
@@ -103,7 +109,8 @@ class ProductCard extends StatelessWidget {
                         child: GestureDetector(
                           onTap: onTap,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 8.0),
                             child: Text(
                               title,
                               style: AppStyles.headLineStyle4.copyWith(
@@ -118,7 +125,8 @@ class ProductCard extends StatelessWidget {
                       ),
                       Row(
                         children: [
-                          Icon(Icons.star, color: AppStyles.primaryColor, size: 20),
+                          Icon(Icons.star,
+                              color: AppStyles.primaryColor, size: 20),
                           const SizedBox(width: 4),
                           Text(
                             rating.toStringAsFixed(1),

@@ -9,6 +9,7 @@ import '../../base/widgets/primary_button.dart';
 import '../../cart/controllers/address_controller.dart';
 import '../../cart/models/address_model.dart';
 import '../../cart/views/shipping_address_screen.dart';
+import '../../base/utils/snackbar.dart';
 
 class LocationScreen extends StatefulWidget {
   const LocationScreen({super.key});
@@ -25,8 +26,6 @@ class _LocationScreenState extends State<LocationScreen> {
     super.initState();
     addressController = Get.put(AddressController());
   }
-
-  
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +59,7 @@ class _LocationScreenState extends State<LocationScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-               Text(
+              Text(
                 "What is your location?",
                 style: AppStyles.headLineStyle1,
               ),
@@ -82,7 +81,7 @@ class _LocationScreenState extends State<LocationScreen> {
                 //     duration: const Duration(milliseconds: 500),
                 //   );
                 // },
-               onTap: () async {
+                onTap: () async {
                   final locationData = await getCurrentLocationData();
                   if (locationData != null) {
                     final addressModel = CreateAddressModel(
@@ -94,7 +93,8 @@ class _LocationScreenState extends State<LocationScreen> {
                       addressType: 'home',
                     );
 
-                    bool success = await addressController.addAddress(addressModel);
+                    bool success =
+                        await addressController.addAddress(addressModel);
 
                     if (success) {
                       Get.to(
@@ -103,21 +103,20 @@ class _LocationScreenState extends State<LocationScreen> {
                         duration: const Duration(milliseconds: 500),
                       );
                     } else {
-                      Get.snackbar("Failed", "Could not add address");
+                      showFailureSnackbar("Could not add address");
                     }
                   } else {
-                    Get.snackbar("Location Error", "Could not get current location");
+                    showFailureSnackbar("Could not get current location");
                   }
                 },
-
               ),
-             const SizedBox(height: 24),
+              const SizedBox(height: 24),
               PrimaryButton(
                 isBorder: true,
                 verticalPadding: 10,
                 horizontalPadding: 10,
                 backgroundColor: AppStyles.bgColor,
-              textColor: AppStyles.primaryColor ,
+                textColor: AppStyles.primaryColor,
                 text: 'Enter Location Manually',
                 onTap: () {
                   Get.to(
@@ -131,7 +130,6 @@ class _LocationScreenState extends State<LocationScreen> {
           ),
         ),
       ),
-      
     );
   }
 }

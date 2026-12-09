@@ -33,8 +33,6 @@ class WishlistController extends GetxController {
           "Authorization": 'Bearer $authToken',
         },
       );
-      await Future.delayed(const Duration(seconds: 2));
-
       if (response.statusCode == 200) {
         final responseData = json.decode(response.body);
 

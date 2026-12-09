@@ -90,6 +90,7 @@ import 'package:intl/intl.dart';
 class NotificationModel {
   final int id;
   final int? orderId;
+  final Map<String, dynamic> data;
   final String title;
   final String message;
   final bool isRead;
@@ -100,6 +101,7 @@ class NotificationModel {
   NotificationModel({
     required this.id,
     this.orderId,
+    this.data = const {},
     required this.title,
     required this.message,
     required this.isRead,
@@ -112,7 +114,8 @@ class NotificationModel {
     
     return NotificationModel(
       id: json['id'] as int? ?? 0, // Fallback for null id
-      orderId: json['orderId'] as int?, // Nullable
+      data: Map<String, dynamic>.from(json['data'] as Map? ?? {}),
+      orderId: int.tryParse('${json['orderId'] ?? (json['data'] as Map?)?['order_id'] ?? ''}'), // Nullable
       title: json['title'] as String? ?? 'Untitled',
       message: json['message'] as String? ?? '',
       isRead: json['is_read'] as bool? ?? false,
@@ -125,6 +128,7 @@ class NotificationModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'data': data,
       'orderId': orderId,
       'title': title,
       'message': message,

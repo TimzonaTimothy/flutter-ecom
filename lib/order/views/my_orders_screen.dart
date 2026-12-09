@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:heroine/heroine.dart';
 import '../../base/res/styles/app_styles.dart';
+import '../../base/widgets/product_image_viewer.dart';
+import '../../products/views/product_detail.dart';
 import '../controllers/order_controller.dart';
 import '../models/order_model.dart';
 import 'track_order_screen.dart';
@@ -293,19 +296,40 @@ class OrderItemWidget extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: ColoredBox(
-                      color: AppStyles.bgColor,
-                      child: SizedBox(
-                        width: 64,
-                        height: 64,
-                        child: product?.imageUrls.isNotEmpty == true
-                            ? Image.network(product!.imageUrls.first,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, error, stackTrace) =>
-                                    placeholder)
-                            : placeholder,
+                  GestureDetector(
+                    // Thumbnail opens the product; the rest of the card
+                    // still opens order tracking.
+                    onTap: product?.id == null
+                        ? null
+                        : () => Get.to(
+                              () => ProductDetail(
+                                productId: product!.id!,
+                                heroImageUrl: product.imageUrls.firstOrNull,
+                              ),
+                              transition: Transition.rightToLeftWithFade,
+                              duration: const Duration(milliseconds: 500),
+                            ),
+                    child: Heroine(
+                      tag: productHeroTag(product?.id ?? -1),
+                      motion: productHeroMotion,
+                      flightShuttleBuilder: productHeroShuttle,
+                      // Several orders can contain the same product.
+                      duplicatePolicy: DuplicateHeroinePolicy.first,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: ColoredBox(
+                          color: AppStyles.bgColor,
+                          child: SizedBox(
+                            width: 64,
+                            height: 64,
+                            child: product?.imageUrls.isNotEmpty == true
+                                ? Image.network(product!.imageUrls.first,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, error, stackTrace) =>
+                                        placeholder)
+                                : placeholder,
+                          ),
+                        ),
                       ),
                     ),
                   ),

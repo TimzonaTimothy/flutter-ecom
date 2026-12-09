@@ -26,11 +26,10 @@ class _ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
   final TextEditingController cityController = TextEditingController();
   final TextEditingController stateController = TextEditingController();
   final TextEditingController countryController = TextEditingController();
- 
+
   final _formKey = GlobalKey<FormState>();
   String? selectedGender;
   XFile? selectedImage;
-  
 
   @override
   void initState() {
@@ -58,12 +57,11 @@ class _ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
     cityController.dispose();
     stateController.dispose();
     countryController.dispose();
-   
+
     super.dispose();
   }
 
-
-Future<void> _pickImage() async {
+  Future<void> _pickImage() async {
     try {
       final picker = ImagePicker();
       final image = await picker.pickImage(source: ImageSource.gallery);
@@ -75,11 +73,8 @@ Future<void> _pickImage() async {
     } catch (e) {
       String er = 'Failed to pick image: $e';
       showFailureSnackbar(er);
-      
     }
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +94,8 @@ Future<void> _pickImage() async {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return Center(child: CircularProgressIndicator(color: AppStyles.primaryColor));
+          return Center(
+              child: CircularProgressIndicator(color: AppStyles.primaryColor));
         }
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -110,7 +106,8 @@ Future<void> _pickImage() async {
               child: Column(
                 children: [
                   const SizedBox(height: 24),
-                  Text("Complete your profile", style: AppStyles.headLineStyle1),
+                  Text("Complete your profile",
+                      style: AppStyles.headLineStyle1),
                   const SizedBox(height: 15),
                   Text(
                     "Don't worry, only you can see your personal data. No one else will be able to see it",
@@ -121,20 +118,40 @@ Future<void> _pickImage() async {
                   Stack(
                     alignment: Alignment.bottomRight,
                     children: [
-                     CircleAvatar(
-                        radius: 80,
-                        backgroundImage: selectedImage != null
+                      Builder(builder: (_) {
+                        final user = controller.userProfile.value;
+                        final photo = user?.profilePicture;
+                        final ImageProvider? image = selectedImage != null
                             ? FileImage(File(selectedImage!.path))
-                            : controller.userProfile.value?.profilePicture != null
-                                ? NetworkImage(controller.userProfile.value!.profilePicture!)
-                                : NetworkImage("https://i.pravatar.cc/300"),
-                      ),
+                            : (photo != null && photo.isNotEmpty)
+                                ? NetworkImage(photo)
+                                : null;
+                        final initials = [user?.firstName, user?.lastName]
+                            .whereType<String>()
+                            .where((n) => n.trim().isNotEmpty)
+                            .map((n) => n.trim()[0].toUpperCase())
+                            .join();
+                        // Initials show when there's no photo or it fails.
+                        return CircleAvatar(
+                          radius: 80,
+                          backgroundColor:
+                              AppStyles.primaryColor.withValues(alpha: .18),
+                          foregroundImage: image,
+                          onForegroundImageError:
+                              image == null ? null : (_, __) {},
+                          child: Text(initials.isEmpty ? '?' : initials,
+                              style: AppStyles.headLineStyle1.copyWith(
+                                  fontSize: 40,
+                                  color: AppStyles.primaryColor)),
+                        );
+                      }),
                       GestureDetector(
                         onTap: _pickImage,
                         child: CircleAvatar(
                           radius: 16,
                           backgroundColor: AppStyles.primaryColor,
-                          child: Icon(Icons.edit, size: 16, color: AppStyles.whiteColor),
+                          child: Icon(Icons.edit,
+                              size: 16, color: AppStyles.whiteColor),
                         ),
                       ),
                     ],
@@ -176,7 +193,9 @@ Future<void> _pickImage() async {
                   const SizedBox(height: 10),
                   PrimaryInput(
                     validator: (value) {
-                      if (value != null && value.isNotEmpty && !RegExp(r'^\+?\d{10,15}$').hasMatch(value)) {
+                      if (value != null &&
+                          value.isNotEmpty &&
+                          !RegExp(r'^\+?\d{10,15}$').hasMatch(value)) {
                         return 'Enter a valid phone number (10-15 digits)';
                       }
                       return null;
@@ -206,15 +225,12 @@ Future<void> _pickImage() async {
                     controller: countryController,
                     hintText: "USA",
                   ),
-                
                   const SizedBox(height: 20),
                   const AppDoubleText(bigText: 'Gender'),
                   const SizedBox(height: 10),
-
                   ButtonTheme(
                     alignedDropdown: true,
                     child: DropdownButtonFormField<String>(
-                      
                       isExpanded: true,
                       decoration: InputDecoration(
                         // labelText: 'Gender',
@@ -257,7 +273,7 @@ Future<void> _pickImage() async {
                         size: 28, // Changes the size of the dropdown icon
                       ),
                       iconSize: 28, // Further controls the size of the icon
-value: selectedGender,
+                      value: selectedGender,
                       items: [
                         DropdownMenuItem(
                           value: 'Male',
@@ -275,19 +291,18 @@ value: selectedGender,
                         ),
                       ],
                       onChanged: (String? value) {
-                      setState(() {
-                        selectedGender = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null) {
-                        return 'Please select a gender';
-                      }
-                      return null;
-                    },
+                        setState(() {
+                          selectedGender = value;
+                        });
+                      },
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Please select a gender';
+                        }
+                        return null;
+                      },
                     ),
                   ),
-                 
                   if (controller.errorMessage.value.isNotEmpty) ...[
                     const SizedBox(height: 20),
                     Text(
@@ -320,12 +335,10 @@ value: selectedGender,
                 profilePictureFile: selectedImage,
               );
               if (success) {
-                Get.snackbar('Success', 'Profile updated successfully',
-                    backgroundColor: AppStyles.primaryColor, colorText: AppStyles.whiteColor);
+                showSuccessSnackbar('Profile updated');
                 Get.back();
               } else {
-                Get.snackbar('Error', controller.errorMessage.value,
-                    backgroundColor: Colors.red, colorText: AppStyles.whiteColor);
+                showFailureSnackbar(controller.errorMessage.value);
               }
             }
           },

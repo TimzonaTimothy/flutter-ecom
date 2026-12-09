@@ -8,7 +8,6 @@ import '../../auth/service/http_interceptor.dart';
 import '../../base/res/base_url.dart';
 import '../models/profile_model.dart';
 
-
 class ProfileController extends GetxController {
   final Rx<UserModel?> userProfile = Rx<UserModel?>(null);
   final RxBool isLoading = false.obs;
@@ -30,7 +29,6 @@ class ProfileController extends GetxController {
       final response = await http.get(
         uri,
         headers: headers,
-        
       );
 
       print('Profile response: ${response.body}');
@@ -99,8 +97,7 @@ class ProfileController extends GetxController {
   //   }
   // }
 
-
-Future<bool> updateUserProfile({
+  Future<bool> updateUserProfile({
     String? firstName,
     String? lastName,
     String? phone,
@@ -133,7 +130,8 @@ Future<bool> updateUserProfile({
         request.files.add(await http.MultipartFile.fromPath(
           'profile_picture',
           profilePictureFile.path,
-          filename: 'profile_picture.${profilePictureFile.path.split('.').last}',
+          filename:
+              'profile_picture.${profilePictureFile.path.split('.').last}',
         ));
       }
 
@@ -154,11 +152,13 @@ Future<bool> updateUserProfile({
       } else {
         final json = jsonDecode(responseBody);
         if (json is Map && json.containsKey('profile_picture')) {
-          errorMessage.value = 'Profile picture error: ${json['profile_picture'].join(', ')}';
+          errorMessage.value =
+              'Profile picture error: ${json['profile_picture'].join(', ')}';
         } else if (json is Map && json.containsKey('gender')) {
           errorMessage.value = 'Gender error: ${json['gender'].join(', ')}';
         } else {
-          errorMessage.value = json['detail'] ?? 'Failed to update profile: ${response.statusCode}';
+          errorMessage.value = json['detail'] ??
+              'Failed to update profile: ${response.statusCode}';
         }
         return false;
       }

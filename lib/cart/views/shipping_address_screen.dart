@@ -579,7 +579,7 @@ class _AddAddressFormState extends State<AddAddressForm> {
                                       "Failed to add address");
                             }
                           } else {
-                            Get.snackbar("Location Error",
+                            showFailureSnackbar(
                                 "Could not get current location");
                           }
                         },
