@@ -43,7 +43,7 @@ import '../../base/widgets/primary_button.dart';
 //               // ),
 //               ShaderMask(
 //                 shaderCallback: (bounds) => const LinearGradient(
-//                   colors: [Colors.black38, Colors.black87],
+//                   colors: [AppStyles.inkTertiary, AppStyles.ink],
 //                   begin: Alignment.center,
 //                   end: Alignment.bottomCenter,
 //                 ).createShader(bounds),
@@ -143,7 +143,7 @@ class WelcomeScreen extends StatelessWidget {
             // Image with gradient
             ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
-                colors: [Colors.black38, Colors.black87],
+                colors: [AppStyles.inkTertiary, AppStyles.ink],
                 begin: Alignment.center,
                 end: Alignment.bottomCenter,
               ).createShader(bounds),

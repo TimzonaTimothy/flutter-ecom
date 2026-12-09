@@ -119,12 +119,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       child: Scaffold(
         backgroundColor: AppStyles.bgColor,
         appBar: AppBar(
-          backgroundColor: AppStyles.bgColor,
-          elevation: 0,
-          title: Text("Payment Methods", style: AppStyles.headLineStyle2),
-          centerTitle: true,
+          title: Text("Payment Methods"),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppStyles.ink),
             onPressed: _submitting ? null : () => Get.back(),
           ),
         ),
@@ -201,15 +198,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+        boxShadow: AppStyles.elevation1,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,7 +243,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           style: TextStyle(
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isTotal ? Colors.black : Colors.grey.shade600,
+            color: isTotal ? AppStyles.ink : AppStyles.inkSecondary,
           ),
         ),
         Text(
@@ -261,7 +251,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           style: TextStyle(
             fontSize: isTotal ? 16 : 14,
             fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-            color: isTotal ? AppStyles.primaryColor : Colors.black,
+            color: AppStyles.ink,
           ),
         ),
       ],
@@ -365,19 +355,12 @@ class PaymentTypeCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppStyles.radiusMd),
           border: Border.all(
-            color: isSelected ? AppStyles.primaryColor : Colors.grey.shade300,
+            color: isSelected ? AppStyles.ink : AppStyles.hairline,
             width: isSelected ? 2 : 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
-              spreadRadius: 1,
-              blurRadius: 5,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppStyles.elevation1,
         ),
         child: Row(
           children: [
@@ -385,14 +368,14 @@ class PaymentTypeCard extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppStyles.primaryColor.withOpacity(0.1)
-                    : Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(8),
+                    ? AppStyles.surfaceSunken
+                    : AppStyles.surfaceSunken,
+                borderRadius: BorderRadius.circular(AppStyles.radiusSm),
               ),
               child: Icon(
                 icon,
                 color:
-                    isSelected ? AppStyles.primaryColor : Colors.grey.shade600,
+                    isSelected ? AppStyles.ink : AppStyles.inkSecondary,
                 size: 24,
               ),
             ),
@@ -406,7 +389,7 @@ class PaymentTypeCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: isSelected ? AppStyles.primaryColor : Colors.black,
+                      color: AppStyles.ink,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -414,7 +397,7 @@ class PaymentTypeCard extends StatelessWidget {
                     description,
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade600,
+                      color: AppStyles.inkSecondary,
                     ),
                   ),
                 ],
@@ -424,7 +407,6 @@ class PaymentTypeCard extends StatelessWidget {
               value: true,
               groupValue: isSelected,
               onChanged: (_) => onTap(),
-              activeColor: AppStyles.primaryColor,
             ),
           ],
         ),

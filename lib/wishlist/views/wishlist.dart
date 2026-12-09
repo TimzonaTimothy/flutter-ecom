@@ -36,10 +36,7 @@ class _WishListScreenState extends State<WishListScreen> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("My Wishlist", style: AppStyles.headLineStyle2),
-        centerTitle: true,
+        title: Text("My Wishlist"),
         actions: [
           Obx(() {
             return Padding(
@@ -54,8 +51,8 @@ class _WishListScreenState extends State<WishListScreen> {
                   child: Text(
                     '${wishlistController.wishlistCount}',
                     style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                      color: AppStyles.ink,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -78,7 +75,7 @@ class _WishListScreenState extends State<WishListScreen> {
                   Icon(
                     Icons.favorite_border,
                     size: 64,
-                    color: AppStyles.primaryColor,
+                    color: AppStyles.ink,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -154,7 +151,7 @@ class _WishListScreenState extends State<WishListScreen> {
             Icon(
               Icons.filter_alt_off,
               size: 48,
-              color: AppStyles.primaryColor,
+              color: AppStyles.ink,
             ),
             const SizedBox(height: 16),
             Text(

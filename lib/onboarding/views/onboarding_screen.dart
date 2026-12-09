@@ -63,7 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         children: [
           ShaderMask(
             shaderCallback: (bounds) => const LinearGradient(
-                    colors: [Colors.black38, Colors.black87],
+                    colors: [AppStyles.inkTertiary, AppStyles.ink],
                     begin: Alignment.center,
                     end: Alignment.bottomCenter)
                 .createShader(bounds),
@@ -75,7 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       image: AssetImage(contents[currentIndex].image),
                       fit: BoxFit.cover,
                       colorFilter: ColorFilter.mode(
-                          Colors.red.withOpacity(0.2), BlendMode.darken))),
+                          AppStyles.danger.withOpacity(0.2), BlendMode.darken))),
             ),
           ),
           Column(
@@ -181,7 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       width: currentIndex == index ? 25 : 10,
       margin: const EdgeInsets.only(right: 5),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppStyles.radiusLg),
         color: currentIndex == index
             ? AppStyles.primaryColor
             : AppStyles.whiteColor,

@@ -12,6 +12,10 @@ class PrimaryInput extends StatefulWidget {
   final TextInputType keyboardType;
   final int? maxLength;
   final String? Function(String?)? validator;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final TextCapitalization textCapitalization;
 
   const PrimaryInput({
     super.key,
@@ -24,6 +28,10 @@ class PrimaryInput extends StatefulWidget {
     this.keyboardType = TextInputType.text,
     this.maxLength,
     this.validator,
+    this.autofillHints,
+    this.textInputAction,
+    this.onSubmitted,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   @override
@@ -56,46 +64,42 @@ class _PrimaryInputState extends State<PrimaryInput> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        
-        border: Border.all(
-          color: AppStyles.primaryColor,
-          width: 0.5,
-        ),
-        borderRadius: BorderRadius.circular(10),
+    // Styling comes from the app's InputDecorationTheme (filled surface,
+    // hairline border, ink focus ring).
+    return TextFormField(
+      textAlignVertical: TextAlignVertical.center,
+      validator: widget.validator,
+      controller: widget.controller,
+      obscureText: _obscureText,
+      keyboardType: widget.keyboardType,
+      maxLength: widget.maxLength,
+      autofillHints: widget.autofillHints,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      autocorrect: !widget.obscureText &&
+          widget.keyboardType != TextInputType.emailAddress,
+      enableSuggestions: !widget.obscureText,
+      onFieldSubmitted: widget.onSubmitted,
+      style: AppType.label.copyWith(fontSize: 15, fontWeight: FontWeight.w500),
+      decoration: InputDecoration(
+        counterText: '',
+        hintText: widget.hintText,
+        suffixIcon: widget.obscureText
+            ? IconButton(
+                tooltip: _obscureText ? 'Show password' : 'Hide password',
+                icon: Icon(
+                  _obscureText
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  size: 20,
+                  color: AppStyles.inkSecondary,
+                ),
+                onPressed: _toggleObscure,
+              )
+            : null,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: TextFormField(
-        textAlignVertical: TextAlignVertical.center,
-        textAlign: TextAlign.start, 
-        validator: widget.validator,
-        controller: widget.controller,
-        obscureText: _obscureText,
-        keyboardType: widget.keyboardType,
-        maxLength: widget.maxLength,
-        style: AppStyles.textStyle.copyWith(color: AppStyles.textColor, fontSize: 16),
-        decoration: InputDecoration(
-          counterText: '',
-          hintText: widget.hintText,
-          hintStyle: AppStyles.textStyle.copyWith(
-            color: AppStyles.textColor.withOpacity(0.6),
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 16),
-          suffixIcon: widget.obscureText
-              ? IconButton(
-                  icon: Icon(
-                    _obscureText ? Icons.visibility_off : Icons.visibility,
-                    color: AppStyles.primaryColor,
-                  ),
-                  onPressed: _toggleObscure,
-                )
-              : null,
-        ),
-        onChanged: _validate,
-            onEditingComplete: () => _validate(widget.controller.text),
-      ),
+      onChanged: _validate,
+      onEditingComplete: () => _validate(widget.controller.text),
     );
   }
 }

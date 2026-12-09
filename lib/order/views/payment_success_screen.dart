@@ -126,12 +126,9 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
       child: Scaffold(
         backgroundColor: AppStyles.bgColor,
         appBar: AppBar(
-          backgroundColor: AppStyles.bgColor,
-          elevation: 0,
-          title: Text('Payment Successful', style: AppStyles.headLineStyle2),
-          centerTitle: true,
+          title: Text('Payment Successful'),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppStyles.ink),
             onPressed: () {
               Get.offAll(
                 () => const BottomNavBar(),
@@ -149,12 +146,12 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.error_outline,
-                            size: 64, color: Colors.red.shade400),
+                            size: 64, color: AppStyles.danger),
                         const SizedBox(height: 16),
                         Text(
                           'Error',
                           style: TextStyle(
-                            color: Colors.red.shade600,
+                            color: AppStyles.danger,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -166,7 +163,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                             _errorMessage!,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.red.shade500,
+                              color: AppStyles.danger,
                               fontSize: 14,
                             ),
                           ),
@@ -174,11 +171,6 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: _fetchOrderDetails,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppStyles.primaryColor,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 12),
-                          ),
                           child: const Text('Retry'),
                         ),
                       ],
@@ -196,12 +188,12 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                               Container(
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: Colors.green.withOpacity(0.1),
+                                  color: AppStyles.success.withOpacity(0.1),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
                                   Icons.check_circle,
-                                  color: Colors.green,
+                                  color: AppStyles.success,
                                   size: 64,
                                 ),
                               ),
@@ -209,14 +201,14 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                               Text(
                                 'Thank You for Your Purchase!',
                                 style: AppStyles.headLineStyle2.copyWith(
-                                  color: AppStyles.primaryColor,
+                                  color: AppStyles.ink,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'Your payment has been successfully processed.',
                                 style: TextStyle(
-                                  color: Colors.grey.shade600,
+                                  color: AppStyles.inkSecondary,
                                   fontSize: 14,
                                 ),
                                 textAlign: TextAlign.center,
@@ -231,15 +223,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: AppStyles.whiteColor,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
-                                spreadRadius: 1,
-                                blurRadius: 5,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+                            boxShadow: AppStyles.elevation1,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,15 +260,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: AppStyles.whiteColor,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
-                                spreadRadius: 1,
-                                blurRadius: 5,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+                            boxShadow: AppStyles.elevation1,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -321,7 +299,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                               money(item['price']),
                                               style: TextStyle(
                                                 fontSize: 14,
-                                                color: Colors.grey.shade600,
+                                                color: AppStyles.inkSecondary,
                                               ),
                                             ),
                                           ],
@@ -331,7 +309,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                           'Quantity: ${item['quantity']}',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: Colors.grey.shade600,
+                                            color: AppStyles.inkSecondary,
                                           ),
                                         ),
                                         if (item['size'] != null)
@@ -339,7 +317,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                             'Size: ${item['size']}',
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: Colors.grey.shade600,
+                                              color: AppStyles.inkSecondary,
                                             ),
                                           ),
                                         if (item['color'] != null)
@@ -347,7 +325,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                             'Color: ${item['color']}',
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: Colors.grey.shade600,
+                                              color: AppStyles.inkSecondary,
                                             ),
                                           ),
                                       ],
@@ -366,15 +344,8 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: AppStyles.whiteColor,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.1),
-                                spreadRadius: 1,
-                                blurRadius: 5,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+                            boxShadow: AppStyles.elevation1,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,7 +362,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                   '${_orderDetails!['address']['address']}, ${_orderDetails!['address']['addressType']}, ${_orderDetails!['address']['phone']}',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey.shade600,
+                                    color: AppStyles.inkSecondary,
                                   ),
                                 )
                               else if (_orderDetails != null &&
@@ -400,7 +371,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                   'Address ID: ${_orderDetails!['address']}',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey.shade600,
+                                    color: AppStyles.inkSecondary,
                                   ),
                                 )
                               else
@@ -408,7 +379,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                                   'No address available',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey.shade600,
+                                    color: AppStyles.inkSecondary,
                                   ),
                                 ),
                             ],
@@ -461,23 +432,6 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         OutlinedButton(
-                          style: ButtonStyle(
-                            padding: WidgetStateProperty.all(buttonPadding),
-                            backgroundColor: WidgetStateProperty.all(
-                              AppStyles.primaryColor.withOpacity(0.1),
-                            ),
-                            shape: WidgetStateProperty.all(
-                              RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            side: WidgetStateProperty.all(
-                              BorderSide(
-                                color: AppStyles.primaryColor,
-                                width: 0.5,
-                              ),
-                            ),
-                          ),
                           onPressed: () {
                             Get.to(
                               EReceiptScreen(orderId: widget.orderId),
@@ -489,7 +443,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                             'View E-Receipt',
                             textScaler: TextScaler.linear(textScaleFactor),
                             style: AppStyles.headLineStyle3.copyWith(
-                              color: AppStyles.primaryColor,
+                              color: AppStyles.ink,
                             ),
                           ),
                         ),
@@ -505,20 +459,13 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                           icon: Icon(
                             Icons
                                 .local_shipping_outlined, // Added icon for consistency
-                            color: AppStyles.whiteColor,
+                            color: AppStyles.ink,
                           ),
                           label: Text(
                             'Track Order',
                             textScaler: TextScaler.linear(textScaleFactor),
                             style: AppStyles.headLineStyle3.copyWith(
-                              color: AppStyles.whiteColor,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppStyles.primaryColor,
-                            padding: buttonPadding,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
+                              color: AppStyles.ink,
                             ),
                           ),
                         ),
@@ -528,23 +475,6 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                       children: [
                         Expanded(
                           child: OutlinedButton(
-                            style: ButtonStyle(
-                              padding: WidgetStateProperty.all(buttonPadding),
-                              backgroundColor: WidgetStateProperty.all(
-                                AppStyles.primaryColor.withOpacity(0.1),
-                              ),
-                              shape: WidgetStateProperty.all(
-                                RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                              side: WidgetStateProperty.all(
-                                BorderSide(
-                                  color: AppStyles.primaryColor,
-                                  width: 0.5,
-                                ),
-                              ),
-                            ),
                             onPressed: () {
                               Get.to(
                                 EReceiptScreen(orderId: widget.orderId),
@@ -556,7 +486,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                               'View E-Receipt',
                               textScaler: TextScaler.linear(textScaleFactor),
                               style: AppStyles.headLineStyle3.copyWith(
-                                color: AppStyles.primaryColor,
+                                color: AppStyles.ink,
                               ),
                             ),
                           ),
@@ -574,20 +504,13 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
                             icon: Icon(
                               Icons
                                   .local_shipping_outlined, // Added icon for consistency
-                              color: AppStyles.whiteColor,
+                              color: AppStyles.ink,
                             ),
                             label: Text(
                               'Track Order',
                               textScaler: TextScaler.linear(textScaleFactor),
                               style: AppStyles.headLineStyle3.copyWith(
-                                color: AppStyles.whiteColor,
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppStyles.primaryColor,
-                              padding: buttonPadding,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
+                                color: AppStyles.ink,
                               ),
                             ),
                           ),
@@ -611,7 +534,7 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
             label,
             style: TextStyle(
               fontSize: 14,
-              color: Colors.grey.shade600,
+              color: AppStyles.inkSecondary,
             ),
           ),
           Flexible(

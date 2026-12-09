@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../base/widgets/app_surfaces.dart';
+import '../../base/widgets/category_scroller.dart';
 import 'package:get/get.dart';
 
 import '../../base/res/styles/app_styles.dart';
@@ -28,16 +32,7 @@ class _CategoryListState extends State<CategoryList> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Categories", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Categories"),
       ),
       body: Obx(() {
         if (categoryController.isLoading.value) {
@@ -45,16 +40,20 @@ class _CategoryListState extends State<CategoryList> {
         }
 
         if (categoryController.categories.isEmpty) {
-          return const Center(child: Text("No categories found."));
+          return const EmptyState(
+            icon: Icons.category_outlined,
+            title: 'No categories yet',
+          );
         }
 
-        return ListView.builder(
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           itemCount: categoryController.categories.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
             final CategoryModel category = categoryController.categories[index];
-            return ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            return AppCard(
+              padding: const EdgeInsets.all(12),
               onTap: () {
                 final categoryProduct = CategoryProductModel(
                   id: category.id,
@@ -66,13 +65,32 @@ class _CategoryListState extends State<CategoryList> {
                   duration: const Duration(milliseconds: 500),
                 );
               },
-              leading: CircleAvatar(
-                backgroundColor: AppStyles.primaryColor,
-                backgroundImage: NetworkImage(category.image),
-                radius: 26,
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: AppStyles.surfaceSunken,
+                      borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+                    ),
+                    alignment: Alignment.center,
+                    child: SvgPicture.asset(
+                      categoryIconAsset(category.slug),
+                      width: 26,
+                      height: 26,
+                      colorFilter:
+                          const ColorFilter.mode(AppStyles.ink, BlendMode.srcIn),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(category.title, style: AppType.titleStrong),
+                  ),
+                  const Icon(Icons.chevron_right_rounded,
+                      color: AppStyles.inkTertiary),
+                ],
               ),
-              title: Text(category.title),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
             );
           },
         );

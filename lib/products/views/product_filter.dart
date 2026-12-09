@@ -15,16 +15,7 @@ class FilterScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Filter", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Filter"),
       ),
       body: Obx(() {
         // Show loading indicator if filterOptions is null
@@ -66,7 +57,6 @@ class FilterScreen extends StatelessWidget {
                 controller.priceRange.value.start.round().toString(),
                 controller.priceRange.value.end.round().toString(),
               ),
-              activeColor: AppStyles.primaryColor,
               onChanged: (values) => controller.updatePriceRange(values),
             ),
             const Row(
@@ -92,14 +82,13 @@ class FilterScreen extends StatelessWidget {
                     Row(
                       children: List.generate(
                           5,
-                          (_) => const Icon(Icons.star,
-                              color: Colors.amber, size: 20)),
+                          (_) => const Icon(Icons.star_rounded,
+                              color: AppStyles.ink, size: 20)),
                     ),
                     const SizedBox(width: 10),
                     Text(controller.ratings[i]),
                   ],
                 ),
-                activeColor: AppStyles.primaryColor,
               );
             }),
           ],
@@ -127,23 +116,6 @@ class FilterScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       OutlinedButton(
-                        style: ButtonStyle(
-                          padding: WidgetStateProperty.all(buttonPadding),
-                          backgroundColor: WidgetStateProperty.all(
-                            AppStyles.primaryColor.withOpacity(0.1),
-                          ),
-                          shape: WidgetStateProperty.all(
-                            RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          side: WidgetStateProperty.all(
-                            BorderSide(
-                              color: AppStyles.primaryColor,
-                              width: 0.5,
-                            ),
-                          ),
-                        ),
                         onPressed: () {
                           controller.resetFilters();
                         },
@@ -151,7 +123,7 @@ class FilterScreen extends StatelessWidget {
                           'Reset',
                           textScaler: TextScaler.linear(textScaleFactor),
                           style: AppStyles.headLineStyle3.copyWith(
-                            color: AppStyles.primaryColor,
+                            color: AppStyles.ink,
                           ),
                         ),
                       ),
@@ -165,20 +137,13 @@ class FilterScreen extends StatelessWidget {
                         },
                         icon: Icon(
                           Icons.local_shipping_outlined,
-                          color: AppStyles.whiteColor,
+                          color: AppStyles.ink,
                         ),
                         label: Text(
                           'Apply',
                           textScaler: TextScaler.linear(textScaleFactor),
                           style: AppStyles.headLineStyle3.copyWith(
-                            color: AppStyles.whiteColor,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppStyles.primaryColor,
-                          padding: buttonPadding,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            color: AppStyles.ink,
                           ),
                         ),
                       ),
@@ -188,23 +153,6 @@ class FilterScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          style: ButtonStyle(
-                            padding: WidgetStateProperty.all(buttonPadding),
-                            backgroundColor: WidgetStateProperty.all(
-                              AppStyles.primaryColor.withOpacity(0.1),
-                            ),
-                            shape: WidgetStateProperty.all(
-                              RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                            ),
-                            side: WidgetStateProperty.all(
-                              BorderSide(
-                                color: AppStyles.primaryColor,
-                                width: 0.5,
-                              ),
-                            ),
-                          ),
                           onPressed: () {
                             controller.resetFilters();
                           },
@@ -212,7 +160,7 @@ class FilterScreen extends StatelessWidget {
                             'Reset',
                             textScaler: TextScaler.linear(textScaleFactor),
                             style: AppStyles.headLineStyle3.copyWith(
-                              color: AppStyles.primaryColor,
+                              color: AppStyles.ink,
                             ),
                           ),
                         ),
@@ -228,20 +176,13 @@ class FilterScreen extends StatelessWidget {
                           },
                           icon: Icon(
                             Icons.local_shipping_outlined,
-                            color: AppStyles.whiteColor,
+                            color: AppStyles.ink,
                           ),
                           label: Text(
                             'Apply',
                             textScaler: TextScaler.linear(textScaleFactor),
                             style: AppStyles.headLineStyle3.copyWith(
-                              color: AppStyles.whiteColor,
-                            ),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppStyles.primaryColor,
-                            padding: buttonPadding,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
+                              color: AppStyles.ink,
                             ),
                           ),
                         ),
@@ -268,17 +209,16 @@ class FilterScreen extends StatelessWidget {
               label: Text(items[i]),
               selected: selected == i,
               onSelected: (_) => onSelected(i),
-              selectedColor: AppStyles.primaryColor,
-              backgroundColor: Colors.grey.shade200,
+              backgroundColor: AppStyles.surfaceSunken,
               labelStyle:
-                  TextStyle(color: selected == i ? Colors.white : Colors.black),
+                  TextStyle(color: selected == i ? Colors.white : AppStyles.ink),
               shape: RoundedRectangleBorder(
                 side: BorderSide(
                   color: selected == i
-                      ? AppStyles.primaryColor
-                      : Colors.grey.shade400,
+                      ? AppStyles.ink
+                      : AppStyles.hairline,
                 ),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppStyles.radiusMd),
               ),
             );
           }),

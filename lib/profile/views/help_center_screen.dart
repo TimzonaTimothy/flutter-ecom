@@ -107,14 +107,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen>
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Help Center", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: Get.back,
-        ),
+        title: Text("Help Center"),
       ),
       body: Column(
         children: [
@@ -132,7 +125,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen>
                 hintText: "Search help topics",
                 hintStyle: AppStyles.textStyle
                     .copyWith(color: AppStyles.textColor.withValues(alpha: .6)),
-                prefixIcon: Icon(Icons.search, color: AppStyles.primaryColor),
+                prefixIcon: Icon(Icons.search, color: AppStyles.ink),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
@@ -142,23 +135,13 @@ class _HelpCenterScreenState extends State<HelpCenterScreen>
                           setState(() => _query = '');
                         },
                       ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide:
-                      BorderSide(color: AppStyles.primaryColor, width: .5),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: AppStyles.primaryColor),
-                ),
+
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
             ),
           ),
           TabBar(
             controller: _tabController,
-            indicatorColor: AppStyles.primaryColor,
-            labelColor: AppStyles.primaryColor,
             unselectedLabelColor: AppStyles.greColor,
             labelStyle: AppStyles.headLineStyle3,
             tabs: const [Tab(text: "FAQ"), Tab(text: "Contact Us")],
@@ -191,7 +174,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen>
           TextButton(
             onPressed: () => _tabController.animateTo(1),
             child: Text('Contact us',
-                style: TextStyle(color: AppStyles.primaryColor)),
+                style: TextStyle(color: AppStyles.ink)),
           ),
         ],
       );
@@ -308,7 +291,7 @@ class _ContactTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        leading: Icon(icon, color: AppStyles.primaryColor),
+        leading: Icon(icon, color: AppStyles.ink),
         title: Text(title, style: AppStyles.headLineStyle3),
         subtitle: Text(subtitle,
             style: AppStyles.textStyle.copyWith(color: AppStyles.greColor)),

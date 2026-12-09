@@ -226,18 +226,18 @@ import '../controllers/notification_controller.dart';
 //                                 AppStyles.primaryColor.withOpacity(0.1)),
 //                             shape: WidgetStateProperty.all(
 //                               RoundedRectangleBorder(
-//                                   borderRadius: BorderRadius.circular(20)),
+//                                   borderRadius: BorderRadius.circular(AppStyles.radiusLg)),
 //                             ),
 //                             side: WidgetStateProperty.all(
 //                               BorderSide(
-//                                   color: AppStyles.primaryColor, width: 0.5),
+//                                   color: AppStyles.ink, width: 0.5),
 //                             ),
 //                           ),
 //                           onPressed: () => Navigator.of(context).pop(false),
 //                           child: Text(
 //                             'Cancel',
 //                             style: AppStyles.headLineStyle3
-//                                 .copyWith(color: AppStyles.primaryColor),
+//                                 .copyWith(color: AppStyles.ink),
 //                           ),
 //                         ),
 //                       ),
@@ -248,14 +248,14 @@ import '../controllers/notification_controller.dart';
 //                           label: Text(
 //                             "Enable",
 //                             style: AppStyles.headLineStyle3
-//                                 .copyWith(color: AppStyles.whiteColor),
+//                                 .copyWith(color: AppStyles.ink),
 //                           ),
 //                           style: ElevatedButton.styleFrom(
 //                             backgroundColor: AppStyles.primaryColor,
 //                             padding: const EdgeInsets.symmetric(
 //                                 horizontal: 20, vertical: 14),
 //                             shape: RoundedRectangleBorder(
-//                                 borderRadius: BorderRadius.circular(20)),
+//                                 borderRadius: BorderRadius.circular(AppStyles.radiusLg)),
 //                           ),
 //                         ),
 //                       ),
@@ -274,7 +274,7 @@ import '../controllers/notification_controller.dart';
 //       appBar: AppBar(
 //         backgroundColor: AppStyles.bgColor,
 //         elevation: 0,
-//         title: Text("Notification Settings", style: AppStyles.headLineStyle2),
+//         title: Text("Notification Settings"),
 //         centerTitle: true,
 //       ),
 //       body: _isLoading
@@ -288,7 +288,7 @@ import '../controllers/notification_controller.dart';
 //                 Card(
 //                   color: AppStyles.whiteColor.withOpacity(0.7),
 //                   shape: RoundedRectangleBorder(
-//                     borderRadius: BorderRadius.circular(12),
+//                     borderRadius: BorderRadius.circular(AppStyles.radiusMd),
 //                   ),
 //                   elevation: 0,
 //                   child: Padding(
@@ -299,7 +299,7 @@ import '../controllers/notification_controller.dart';
 //                         Row(
 //                           children: [
 //                             Icon(Icons.notifications,
-//                                 color: AppStyles.primaryColor),
+//                                 color: AppStyles.ink),
 //                             const SizedBox(width: 12),
 //                             Text('Push Notifications',
 //                                 style: AppStyles.headLineStyle3),
@@ -339,7 +339,7 @@ import '../controllers/notification_controller.dart';
 //                   Card(
 //                     color: AppStyles.whiteColor.withOpacity(0.7),
 //                     shape: RoundedRectangleBorder(
-//                       borderRadius: BorderRadius.circular(12),
+//                       borderRadius: BorderRadius.circular(AppStyles.radiusMd),
 //                     ),
 //                     elevation: 0,
 //                     child: Padding(
@@ -378,7 +378,7 @@ import '../controllers/notification_controller.dart';
 //                   Card(
 //                     color: AppStyles.whiteColor.withOpacity(0.7),
 //                     shape: RoundedRectangleBorder(
-//                       borderRadius: BorderRadius.circular(12),
+//                       borderRadius: BorderRadius.circular(AppStyles.radiusMd),
 //                     ),
 //                     elevation: 0,
 //                     child: Padding(
@@ -399,7 +399,7 @@ import '../controllers/notification_controller.dart';
 //                             '✓ You will receive order updates\n'
 //                             '✓ Push notifications are active',
 //                             style: TextStyle(
-//                               color: AppStyles.primaryColor,
+//                               color: AppStyles.ink,
 //                               fontSize: 14,
 //                             ),
 //                           ),
@@ -411,7 +411,7 @@ import '../controllers/notification_controller.dart';
 //                   Card(
 //                     color: AppStyles.whiteColor.withOpacity(0.7),
 //                     shape: RoundedRectangleBorder(
-//                       borderRadius: BorderRadius.circular(12),
+//                       borderRadius: BorderRadius.circular(AppStyles.radiusMd),
 //                     ),
 //                     elevation: 0,
 //                     child: Padding(
@@ -659,26 +659,15 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        style: ButtonStyle(
-                          padding: WidgetStateProperty.all(const EdgeInsets.symmetric(horizontal: 20, vertical: 14)),
-                          backgroundColor: WidgetStateProperty.all(AppStyles.primaryColor.withOpacity(0.1)),
-                          shape: WidgetStateProperty.all(RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                          side: WidgetStateProperty.all(BorderSide(color: AppStyles.primaryColor, width: 0.5)),
-                        ),
                         onPressed: () => Navigator.of(context).pop(false),
-                        child: Text('Cancel', style: AppStyles.headLineStyle3.copyWith(color: AppStyles.primaryColor)),
+                        child: Text('Cancel', style: AppStyles.headLineStyle3.copyWith(color: AppStyles.ink)),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () => Navigator.of(context).pop(true),
-                        label: Text("Enable", style: AppStyles.headLineStyle3.copyWith(color: AppStyles.whiteColor)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppStyles.primaryColor,
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        ),
+                        label: Text("Enable", style: AppStyles.headLineStyle3.copyWith(color: AppStyles.ink)),
                       ),
                     ),
                   ],
@@ -701,13 +690,10 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       return Scaffold(
         backgroundColor: AppStyles.bgColor,
         appBar: AppBar(
-          backgroundColor: AppStyles.bgColor,
-          elevation: 0,
-          title: Text("Notification Settings", style: AppStyles.headLineStyle2),
-          centerTitle: true,
+          title: Text("Notification Settings"),
         ),
         body: _isLoading
-            ? Center(child: CircularProgressIndicator(color: AppStyles.primaryColor))
+            ? Center(child: CircularProgressIndicator())
             : ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 children: [
@@ -715,7 +701,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   const SizedBox(height: 16),
                   Card(
                     color: AppStyles.whiteColor.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyles.radiusMd)),
                     elevation: 0,
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -724,7 +710,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.notifications, color: AppStyles.primaryColor),
+                              Icon(Icons.notifications, color: AppStyles.ink),
                               const SizedBox(width: 12),
                               Text('Push Notifications', style: AppStyles.headLineStyle3),
                             ],
@@ -743,14 +729,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                                 style: AppStyles.headLineStyle4.copyWith(color: AppStyles.blackColor),
                               ),
                               _isSyncing
-                                  ? CircularProgressIndicator(color: AppStyles.primaryColor)
+                                  ? CircularProgressIndicator()
                                   : Platform.isIOS
                                       ? CupertinoSwitch(
+                                          activeTrackColor: AppStyles.primaryColor,
                                           value: notificationsEnabled,
                                           onChanged: _toggleNotifications,
                                         )
                                       : Switch(
-                                          activeColor: AppStyles.primaryColor,
                                           value: notificationsEnabled,
                                           onChanged: _toggleNotifications,
                                         ),
@@ -764,7 +750,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   if (notificationsEnabled) ...[
                     Card(
                       color: AppStyles.whiteColor.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyles.radiusMd)),
                       elevation: 0,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -801,7 +787,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                     const SizedBox(height: 16),
                     Card(
                       color: AppStyles.whiteColor.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyles.radiusMd)),
                       elevation: 0,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -815,7 +801,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                               '✓ Order updates: ${orderUpdatesEnabled ? 'On' : 'Off'}\n'
                               '✓ Special offers: ${promotionsEnabled ? 'On' : 'Off'}\n'
                               '✓ Announcements: ${announcementsEnabled ? 'On' : 'Off'}',
-                              style: TextStyle(color: AppStyles.primaryColor, fontSize: 14),
+                              style: TextStyle(color: AppStyles.ink, fontSize: 14),
                             ),
                           ],
                         ),
@@ -824,7 +810,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   ] else ...[
                     Card(
                       color: AppStyles.whiteColor.withOpacity(0.7),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyles.radiusMd)),
                       elevation: 0,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -862,7 +848,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(icon, color: enabled ? AppStyles.primaryColor : AppStyles.greColor),
+          Icon(icon, color: enabled ? AppStyles.ink : AppStyles.inkTertiary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -874,14 +860,14 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             ),
           ),
           _isSyncing
-              ? CircularProgressIndicator(color: AppStyles.primaryColor)
+              ? CircularProgressIndicator()
               : Platform.isIOS
                   ? CupertinoSwitch(
+                      activeTrackColor: AppStyles.primaryColor,
                       value: enabled,
                       onChanged: onChanged,
                     )
                   : Switch(
-                      activeColor: AppStyles.primaryColor,
                       value: enabled,
                       onChanged: onChanged,
                     ),

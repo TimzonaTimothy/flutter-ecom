@@ -17,16 +17,10 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
-      appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Profile", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Profile')),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return Center(
-              child: CircularProgressIndicator(color: AppStyles.primaryColor));
+          return const Center(child: CircularProgressIndicator());
         }
         if (controller.errorMessage.value.isNotEmpty) {
           return Center(
@@ -34,16 +28,12 @@ class ProfileScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(controller.errorMessage.value,
-                    style:
-                        AppStyles.headLineStyle4.copyWith(color: Colors.red)),
+                    textAlign: TextAlign.center,
+                    style: AppType.label.copyWith(color: AppStyles.inkSecondary)),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: controller.fetchUserProfile,
-                  style: ElevatedButton.styleFrom(
-                      backgroundColor: AppStyles.primaryColor),
-                  child: Text('Retry',
-                      style: AppStyles.headLineStyle4
-                          .copyWith(color: AppStyles.whiteColor)),
+                  child: const Text('Retry'),
                 ),
               ],
             ),
@@ -54,94 +44,129 @@ class ProfileScreen extends StatelessWidget {
             ? 'User'
             : "${user.firstName ?? ''} ${user.lastName ?? ''}".trim();
         return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             GestureDetector(
               onTap: () => Get.toNamed(RouteNames.editProfile),
-              child: Column(
-                children: [
-                  _Avatar(url: user?.profilePicture, name: name),
-                  const SizedBox(height: 10),
-                  Text(name.isEmpty ? 'User' : name,
-                      style: AppStyles.headLineStyle2),
-                  Text(
-                    user?.email ?? '',
-                    style:
-                        AppStyles.textStyle.copyWith(color: Colors.grey[600]),
-                  ),
-                ],
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppStyles.surface,
+                  borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+                  boxShadow: AppStyles.elevation1,
+                ),
+                child: Row(
+                  children: [
+                    _Avatar(url: user?.profilePicture, name: name),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name.isEmpty ? 'User' : name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppType.section),
+                          const SizedBox(height: 2),
+                          Text(user?.email ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppType.meta),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: AppStyles.surfaceSunken,
+                        borderRadius:
+                            BorderRadius.circular(AppStyles.radiusPill),
+                      ),
+                      child: Text('Edit', style: AppType.label),
+                    ),
+                  ],
+                ),
               ),
             ),
             const ProfileSectionHeader('Account'),
-            ProfileTile(
-              icon: Icons.person_outline,
-              title: 'Your Profile',
-              onTap: () => Get.toNamed(RouteNames.editProfile),
-            ),
-            ProfileTile(
-              icon: Icons.shopping_bag_outlined,
-              title: 'My Orders',
-              onTap: () => Get.toNamed(RouteNames.orders),
-            ),
-            ProfileTile(
-              icon: Icons.location_on_outlined,
-              title: 'Shipping Addresses',
-              onTap: () => Get.toNamed(RouteNames.addresses),
-            ),
-            ProfileTile(
-              icon: Icons.favorite_border,
-              title: 'Wishlist',
-              onTap: () => Get.toNamed(RouteNames.wishlist),
-            ),
+            ProfileGroup(children: [
+              ProfileTile(
+                icon: Icons.person_outline,
+                title: 'Your Profile',
+                onTap: () => Get.toNamed(RouteNames.editProfile),
+              ),
+              ProfileTile(
+                icon: Icons.shopping_bag_outlined,
+                title: 'My Orders',
+                onTap: () => Get.toNamed(RouteNames.orders),
+              ),
+              ProfileTile(
+                icon: Icons.location_on_outlined,
+                title: 'Shipping Addresses',
+                onTap: () => Get.toNamed(RouteNames.addresses),
+              ),
+              ProfileTile(
+                icon: Icons.favorite_border,
+                title: 'Wishlist',
+                onTap: () => Get.toNamed(RouteNames.wishlist),
+              ),
+            ]),
             const ProfileSectionHeader('Preferences'),
-            ProfileTile(
-              icon: Icons.notifications_none,
-              title: 'Notifications',
-              onTap: () => Get.toNamed(RouteNames.notificationSettings),
-            ),
-            ProfileTile(
-              icon: Icons.lock_outline,
-              title: 'Password Manager',
-              onTap: () => Get.toNamed(RouteNames.passwordManager),
-            ),
-            ProfileTile(
-              icon: Icons.settings_outlined,
-              title: 'Settings',
-              onTap: () => Get.toNamed(RouteNames.settings),
-            ),
+            ProfileGroup(children: [
+              ProfileTile(
+                icon: Icons.notifications_none,
+                title: 'Notifications',
+                onTap: () => Get.toNamed(RouteNames.notificationSettings),
+              ),
+              ProfileTile(
+                icon: Icons.lock_outline,
+                title: 'Password Manager',
+                onTap: () => Get.toNamed(RouteNames.passwordManager),
+              ),
+              ProfileTile(
+                icon: Icons.settings_outlined,
+                title: 'Settings',
+                onTap: () => Get.toNamed(RouteNames.settings),
+              ),
+            ]),
             const ProfileSectionHeader('Support'),
-            ProfileTile(
-              icon: Icons.help_outline,
-              title: 'Help Center',
-              onTap: () => Get.toNamed(RouteNames.helpCenter),
-            ),
-            ProfileTile(
-              icon: Icons.privacy_tip_outlined,
-              title: 'Privacy Policy',
-              onTap: () => Get.toNamed(RouteNames.privacyPolicy),
-            ),
-            ProfileTile(
-              icon: Icons.description_outlined,
-              title: 'Terms & Conditions',
-              onTap: () => Get.toNamed(RouteNames.terms),
-            ),
-            ProfileTile(
-              icon: Icons.group_outlined,
-              title: 'Invite Friends',
-              onTap: () => Get.toNamed(RouteNames.inviteFriends),
-            ),
-            const SizedBox(height: 12),
-            ProfileTile(
-              icon: Icons.logout,
-              title: 'Log out',
-              color: Colors.red.shade400,
-              trailing: const SizedBox.shrink(),
-              onTap: () => _confirmLogout(context),
-            ),
+            ProfileGroup(children: [
+              ProfileTile(
+                icon: Icons.help_outline,
+                title: 'Help Center',
+                onTap: () => Get.toNamed(RouteNames.helpCenter),
+              ),
+              ProfileTile(
+                icon: Icons.privacy_tip_outlined,
+                title: 'Privacy Policy',
+                onTap: () => Get.toNamed(RouteNames.privacyPolicy),
+              ),
+              ProfileTile(
+                icon: Icons.description_outlined,
+                title: 'Terms & Conditions',
+                onTap: () => Get.toNamed(RouteNames.terms),
+              ),
+              ProfileTile(
+                icon: Icons.group_outlined,
+                title: 'Invite Friends',
+                onTap: () => Get.toNamed(RouteNames.inviteFriends),
+              ),
+            ]),
+            const SizedBox(height: 24),
+            ProfileGroup(children: [
+              ProfileTile(
+                icon: Icons.logout_rounded,
+                title: 'Log out',
+                color: AppStyles.danger,
+                trailing: const SizedBox.shrink(),
+                onTap: () => _confirmLogout(context),
+              ),
+            ]),
             const SizedBox(height: 20),
             Center(
               child: Text('${AppInfo.name} v${AppInfo.version}',
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12)),
+                  style: AppType.meta),
             ),
           ],
         );
@@ -154,79 +179,32 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: AppStyles.bgColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          actionsPadding:
-              const EdgeInsets.only(bottom: 20, right: 20, left: 20, top: 5),
-          alignment: Alignment.center,
-          title: const Center(child: Text("Logout?")),
-          titleTextStyle: AppStyles.headLineStyle2,
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Divider(color: AppStyles.whiteSmokeColor.withOpacity(0.2)),
-              Text(
-                "Are you sure you want to log out?",
-                style: AppStyles.headLineStyle4
-                    .copyWith(fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
+          title: const Text('Log out?'),
+          content: const Text('You can sign back in at any time.'),
+          actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           actions: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    style: ButtonStyle(
-                      padding: WidgetStateProperty.all(
-                          const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 14)),
-                      backgroundColor: WidgetStateProperty.all(
-                          AppStyles.primaryColor.withOpacity(0.1)),
-                      shape: WidgetStateProperty.all(
-                        RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20)),
-                      ),
-                      side: WidgetStateProperty.all(
-                        BorderSide(color: AppStyles.primaryColor, width: 0.5),
-                      ),
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).pop(true);
-                    },
-                    child: Text(
-                      'Cancel',
-                      style: AppStyles.headLineStyle3
-                          .copyWith(color: AppStyles.primaryColor),
-                    ),
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text('Cancel'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: ElevatedButton.icon(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                        backgroundColor: AppStyles.danger),
                     onPressed: () async {
                       Navigator.of(context).pop(true);
                       await AuthHelpers.logout();
                     },
-                    label: Text(
-                      "Logout",
-                      style: AppStyles.headLineStyle3
-                          .copyWith(color: AppStyles.whiteColor),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppStyles.primaryColor,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
-                    ),
+                    child: const Text('Log out'),
                   ),
                 ),
               ],
-            )
+            ),
           ],
         );
       },
@@ -250,13 +228,12 @@ class _Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasPhoto = url != null && url!.isNotEmpty;
     return CircleAvatar(
-      radius: 50,
-      backgroundColor: AppStyles.primaryColor.withValues(alpha: .18),
+      radius: 30,
+      backgroundColor: AppStyles.accentTint,
       foregroundImage: hasPhoto ? NetworkImage(url!) : null,
       onForegroundImageError: hasPhoto ? (_, __) {} : null,
       child: Text(_initials,
-          style:
-              AppStyles.headLineStyle1.copyWith(color: AppStyles.primaryColor)),
+          style: AppType.section.copyWith(color: AppStyles.ink)),
     );
   }
 }

@@ -41,7 +41,7 @@ class _AppWrapperState extends State<AppWrapper> {
       return Scaffold(
         backgroundColor: AppStyles.bgColor,
         body: Center(
-          child: CircularProgressIndicator(color: AppStyles.primaryColor,),
+          child: CircularProgressIndicator(),
         ),
       );
     }

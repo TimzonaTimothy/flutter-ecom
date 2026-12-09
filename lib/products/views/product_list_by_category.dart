@@ -58,17 +58,10 @@ class _ProductListByCategoryState extends State<ProductListByCategory> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text(widget.category.title, style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Get.back(),
-        ),
+        title: Text(widget.category.title),
       ),
       body: RefreshIndicator(
-        color: AppStyles.primaryColor,
+        color: AppStyles.ink,
         onRefresh: _load,
         child: _buildBody(),
       ),

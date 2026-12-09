@@ -7,7 +7,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth/service/auth_service.dart';
@@ -93,11 +92,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       title: 'Ecommerce',
-      theme: ThemeData(
-        textTheme: GoogleFonts.poppinsTextTheme(),
-        colorScheme: ColorScheme.fromSeed(seedColor: AppStyles.bgColor),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light(),
       debugShowCheckedModeBanner: false,
       // initialRoute: SplashScreen(),
       home: const SplashScreen(),

@@ -29,12 +29,9 @@ class SearchScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Search", style: AppStyles.headLineStyle2),
-        centerTitle: true,
+        title: Text("Search"),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppStyles.ink),
           onPressed: () {
             searchController.clearResults();
             Get.back();
@@ -49,11 +46,11 @@ class SearchScreen extends StatelessWidget {
             Container(
               // decoration: BoxDecoration(
               //   color: Colors.white,
-              //   border: Border.all(color: AppStyles.primaryColor, width: 1.0),
-              //   borderRadius: BorderRadius.circular(12),
+              //   border: Border.all(color: AppStyles.ink, width: 1.0),
+              //   borderRadius: BorderRadius.circular(AppStyles.radiusMd),
               //   boxShadow: [
               //     BoxShadow(
-              //       color: Colors.grey.withOpacity(0.1),
+              //       color: AppStyles.hairline,
               //       spreadRadius: 1,
               //       blurRadius: 3,
               //       offset: const Offset(0, 2),
@@ -61,11 +58,9 @@ class SearchScreen extends StatelessWidget {
               //   ],
               // ),
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: AppStyles.primaryColor,
-                  width: 0.5,
-                ),
-                borderRadius: BorderRadius.circular(10),
+                color: AppStyles.surface,
+                borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+                boxShadow: AppStyles.elevation1,
               ),
               child: TextFormField(
                 textAlign: TextAlign.start,
@@ -83,15 +78,19 @@ class SearchScreen extends StatelessWidget {
                     color: AppStyles.textColor.withOpacity(0.6),
                   ),
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
                   contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  prefixIcon: Icon(Icons.search, color: AppStyles.primaryColor),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  prefixIcon: const Icon(Icons.search_rounded,
+                      size: 20, color: AppStyles.inkSecondary),
                   suffixIcon: GetBuilder<SearchProductController>(
                     builder: (controller) =>
                         controller.searchController.text.isNotEmpty
                             ? IconButton(
                                 icon: Icon(Icons.clear,
-                                    color: AppStyles.primaryColor),
+                                    color: AppStyles.ink),
                                 onPressed: () => controller.clearSearchField(),
                               )
                             : const SizedBox.shrink(),
@@ -115,6 +114,7 @@ class SearchScreen extends StatelessWidget {
                 if (!controller.hasSearched.value) {
                   return AppDoubleText(
                     bigText: "Recent",
+                    section: true,
                     smallText:
                         controller.recentSearches.isEmpty ? "" : "Clear All",
                     func: controller.recentSearches.isEmpty
@@ -185,12 +185,12 @@ class SearchScreen extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.error_outline,
-              size: 64, color: Colors.red.withOpacity(0.5)),
+              size: 64, color: AppStyles.danger.withOpacity(0.5)),
           const SizedBox(height: 16),
           Obx(() => Text(
                 controller.errorMessage.value,
                 style: AppStyles.textStyle
-                    .copyWith(color: Colors.red, fontSize: 16),
+                    .copyWith(color: AppStyles.danger, fontSize: 16),
                 textAlign: TextAlign.center,
               )),
           const SizedBox(height: 16),
@@ -200,9 +200,7 @@ class SearchScreen extends StatelessWidget {
                 controller.performSearch(controller.searchController.text);
               }
             },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppStyles.primaryColor),
-            child: Text('Retry', style: TextStyle(color: AppStyles.whiteColor)),
+            child: Text('Retry', style: TextStyle(color: AppStyles.ink)),
           ),
         ],
       ),
@@ -215,7 +213,7 @@ class SearchScreen extends StatelessWidget {
           itemBuilder: (context, index) {
             return ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.search, color: AppStyles.primaryColor),
+              leading: Icon(Icons.search, color: AppStyles.ink),
               title: Text(controller.suggestions[index],
                   style: AppStyles.textStyle),
               onTap: () =>
@@ -328,7 +326,7 @@ class SearchScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           return ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.history, color: AppStyles.primaryColor),
+            leading: Icon(Icons.history, color: AppStyles.ink),
             title: Text(controller.recentSearches[index],
                 style: AppStyles.textStyle),
             trailing: IconButton(

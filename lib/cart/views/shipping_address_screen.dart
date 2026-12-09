@@ -31,16 +31,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Shipping Address", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Shipping Address"),
       ),
       body: Column(
         children: [
@@ -48,9 +39,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
             child: Obx(() {
               if (addressController.isLoading.value) {
                 return Center(
-                  child: CircularProgressIndicator(
-                    color: AppStyles.primaryColor,
-                  ),
+                  child: CircularProgressIndicator(),
                 );
               }
 
@@ -82,7 +71,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
               }
 
               return RefreshIndicator(
-                color: AppStyles.primaryColor,
+                color: AppStyles.ink,
                 onRefresh: () => addressController.fetchAddresses(),
                 child: ListView.separated(
                   shrinkWrap: true,
@@ -102,8 +91,8 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 20),
                         decoration: BoxDecoration(
-                          color: Colors.red,
-                          borderRadius: BorderRadius.circular(12),
+                          color: AppStyles.danger,
+                          borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                         ),
                         child: const Icon(
                           Icons.delete,
@@ -179,9 +168,9 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
               horizontal: 20,
             ),
             child: DottedBorder(
-              color: AppStyles.primaryColor,
+              color: AppStyles.inkTertiary,
               borderType: BorderType.RRect,
-              radius: const Radius.circular(12),
+              radius: const Radius.circular(AppStyles.radiusMd),
               dashPattern: const [6, 3],
               strokeWidth: 1.5,
               child: OutlinedButton.icon(
@@ -203,7 +192,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                     isScrollControlled: true,
                     shape: const RoundedRectangleBorder(
                       borderRadius:
-                          BorderRadius.vertical(top: Radius.circular(16)),
+                          BorderRadius.vertical(top: Radius.circular(AppStyles.radiusLg)),
                     ),
                     builder: (_) => const AddAddressForm(),
                   );
@@ -213,18 +202,10 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                   }
                 },
 
-                icon: Icon(Icons.add, color: AppStyles.primaryColor),
+                icon: Icon(Icons.add, color: AppStyles.ink),
                 label: Text(
                   "Add New Shipping Address",
-                  style: TextStyle(color: AppStyles.primaryColor),
-                ),
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide.none,
-                  padding: const EdgeInsets.symmetric(horizontal: 60),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  backgroundColor: AppStyles.primaryColor.withOpacity(0.1),
+                  style: TextStyle(color: AppStyles.ink),
                 ),
               ),
             ),
@@ -283,7 +264,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
         return AlertDialog(
           backgroundColor: AppStyles.bgColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
           ),
           title: const Text("Delete Address"),
           content: Column(
@@ -306,22 +287,16 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
               child: Text(
                 "Cancel",
                 style: AppStyles.textStyle.copyWith(
-                  color: AppStyles.primaryColor,
+                  color: AppStyles.ink,
                 ),
               ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(context).pop(true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppStyles.primaryColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
               child: Text(
                 "Delete",
                 style: AppStyles.textStyle.copyWith(
-                  color: Colors.white,
+                  color: AppStyles.ink,
                 ),
               ),
             ),
@@ -359,13 +334,12 @@ class AddressCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           decoration: BoxDecoration(
             border: Border.all(
-              color: isSelected
-                  ? AppStyles.primaryColor
-                  : AppStyles.whiteSmokeColor,
-              width: isSelected ? 2 : 1,
+              color: isSelected ? AppStyles.ink : Colors.transparent,
+              width: 1.6,
             ),
-            borderRadius: BorderRadius.circular(12),
-            color: isSelected ? AppStyles.primaryColor.withOpacity(0.05) : null,
+            borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+            color: AppStyles.surface,
+            boxShadow: AppStyles.elevation1,
           ),
           child: Column(
             children: [
@@ -373,7 +347,7 @@ class AddressCard extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.location_pin,
-                    color: AppStyles.primaryColor,
+                    color: AppStyles.ink,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -392,13 +366,13 @@ class AddressCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 6, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: AppStyles.primaryColor,
-                                  borderRadius: BorderRadius.circular(10),
+                                  color: AppStyles.surfaceSunken,
+                                  borderRadius: BorderRadius.circular(AppStyles.radiusPill),
                                 ),
                                 child: Text(
                                   "Default",
                                   style: AppStyles.textStyle.copyWith(
-                                    color: Colors.white,
+                                    color: AppStyles.ink,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -428,7 +402,6 @@ class AddressCard extends StatelessWidget {
                     value: address.id!,
                     groupValue: selectedId,
                     onChanged: (_) => onTap(),
-                    activeColor: AppStyles.primaryColor,
                   ),
                 ],
               ),
@@ -500,7 +473,6 @@ class _AddAddressFormState extends State<AddAddressForm> {
               Row(
                 children: [
                   Checkbox(
-                    activeColor: AppStyles.primaryColor,
                     checkColor: AppStyles.whiteColor,
                     value: _isDefault,
                     onChanged: (value) {

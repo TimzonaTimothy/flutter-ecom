@@ -36,11 +36,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
         child: Scaffold(
           backgroundColor: AppStyles.bgColor,
           appBar: AppBar(
-            backgroundColor: AppStyles.whiteColor,
-            surfaceTintColor: Colors.transparent,
             foregroundColor: AppStyles.blackColor,
-            title: Text('My Orders', style: AppStyles.headLineStyle2),
-            centerTitle: true,
+            title: Text('My Orders'),
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(58),
               child: Padding(
@@ -53,15 +50,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   child: TabBar(
                     padding: const EdgeInsets.all(4),
                     labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    labelColor: AppStyles.blackColor,
-                    unselectedLabelColor: AppStyles.greColor,
+                    labelColor: AppStyles.surface,
+                    unselectedLabelColor: AppStyles.inkSecondary,
                     labelStyle: AppStyles.textStyle.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                     indicatorSize: TabBarIndicatorSize.tab,
                     indicator: BoxDecoration(
-                      color: AppStyles.primaryColor,
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppStyles.ink,
+                      borderRadius:
+                          BorderRadius.circular(AppStyles.radiusPill),
                     ),
                     dividerColor: Colors.transparent,
                     tabs: const [
@@ -100,7 +98,7 @@ class OrdersList extends StatelessWidget {
               ? 'completed'
               : 'cancelled';
       return RefreshIndicator(
-        color: AppStyles.primaryColor,
+        color: AppStyles.ink,
         backgroundColor: AppStyles.whiteColor,
         onRefresh: () => controller.refreshOrders(status),
         child: CustomScrollView(
@@ -109,10 +107,7 @@ class OrdersList extends StatelessWidget {
           slivers: [
             if (loading)
               SliverToBoxAdapter(
-                child: LinearProgressIndicator(
-                  color: AppStyles.primaryColor,
-                  backgroundColor:
-                      AppStyles.primaryColor.withValues(alpha: .15),
+                child: LinearProgressIndicator(backgroundColor: AppStyles.surfaceSunken,
                 ),
               ),
             if (error.isNotEmpty)
@@ -122,7 +117,7 @@ class OrdersList extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: AppStyles.whiteColor,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppStyles.radiusLg),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -160,8 +155,7 @@ class OrdersList extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color:
-                                AppStyles.primaryColor.withValues(alpha: .18),
+                            color: AppStyles.surfaceSunken,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(Icons.shopping_bag_outlined,
@@ -230,7 +224,7 @@ class OrderItemWidget extends StatelessWidget {
     );
     final outlineStyle = OutlinedButton.styleFrom(
       foregroundColor: AppStyles.blackColor,
-      side: BorderSide(color: AppStyles.primaryColor),
+      side: BorderSide(color: AppStyles.ink),
     );
     final captionStyle =
         AppStyles.textStyle.copyWith(color: AppStyles.greColor);
@@ -246,7 +240,7 @@ class OrderItemWidget extends StatelessWidget {
       color: AppStyles.whiteColor,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyles.radiusLg)),
       margin: const EdgeInsets.only(bottom: 14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -272,7 +266,7 @@ class OrderItemWidget extends StatelessWidget {
                         color: cancelled
                             ? AppStyles.bgColor
                             : AppStyles.primaryColor.withValues(alpha: .18),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppStyles.radiusLg),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -316,7 +310,7 @@ class OrderItemWidget extends StatelessWidget {
                       // Several orders can contain the same product.
                       duplicatePolicy: DuplicateHeroinePolicy.first,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                         child: ColoredBox(
                           color: AppStyles.bgColor,
                           child: SizedBox(

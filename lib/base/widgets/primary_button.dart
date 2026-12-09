@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../res/styles/app_styles.dart';
 
+/// Full-width pill button.
+///
+/// Filled (default) is the primary action: accent with ink text, the same
+/// as the home banner CTA. `isBorder: true` or `hasBackground: false` gives
+/// the secondary outline style. The padding parameters are kept for old
+/// call sites; the button is always full width.
 class PrimaryButton extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
@@ -28,55 +35,52 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final secondary = isBorder || !hasBackground;
+    final enabled = !isLoading && onTap != null;
 
-    final Color resolvedBackgroundColor = !hasBackground
-        ? Colors.transparent
-        : backgroundColor ??
-            (onTap == null
-                ? AppStyles.primaryColor.withOpacity(0.5)
-                : AppStyles.primaryColor);
-
-    final Color resolvedTextColor = textColor ??
-        (hasBackground ? AppStyles.whiteColor : AppStyles.primaryColor);
+    // Legacy call sites passed the accent as a text colour; on the new
+    // surfaces content is ink.
+    Color? fg = textColor == AppStyles.primaryColor ? null : textColor;
+    final bg = secondary
+        ? AppStyles.surface
+        : (backgroundColor == AppStyles.bgColor ? null : backgroundColor) ??
+            AppStyles.primaryColor;
+    fg ??= AppStyles.ink;
 
     return SizedBox(
       width: double.infinity,
+      height: 54,
       child: ElevatedButton(
-        onPressed: isLoading || onTap == null ? null : onTap,
+        onPressed: enabled
+            ? () {
+                HapticFeedback.lightImpact();
+                onTap!();
+              }
+            : null,
         style: ElevatedButton.styleFrom(
-          fixedSize: const Size.fromHeight(50),
-          disabledBackgroundColor: AppStyles.primaryColor.withOpacity(0.5),
-          disabledForegroundColor: AppStyles.primaryColor.withOpacity(0.5),
-
-          backgroundColor: resolvedBackgroundColor,
-          side: isBorder
-              ? BorderSide(color: AppStyles.primaryColor, width: 1)
-              : null,
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding ?? screenWidth * 0.34,
-            vertical: verticalPadding ?? screenHeight * 0.008,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          // Overlay color for pressed/highlighted states (optional)
-          // You can customize this if needed
+          backgroundColor: bg,
+          foregroundColor: fg,
+          disabledBackgroundColor:
+              isLoading ? bg : AppStyles.surfaceSunken,
+          disabledForegroundColor: isLoading ? fg : AppStyles.inkTertiary,
+          elevation: 0,
+          shape: const StadiumBorder(),
+          side: secondary
+              ? const BorderSide(color: AppStyles.hairline)
+              : BorderSide.none,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
         child: isLoading
             ? SizedBox(
                 height: 20,
                 width: 20,
-                child: CircularProgressIndicator(
-                  color: resolvedTextColor,
-                  strokeWidth: 2,
-                ),
+                child: CircularProgressIndicator(color: fg, strokeWidth: 2),
               )
             : Text(
                 text,
-                style:
-                    AppStyles.headLineStyle2.copyWith(color: resolvedTextColor),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.label.copyWith(fontSize: 15, color: fg),
               ),
       ),
     );

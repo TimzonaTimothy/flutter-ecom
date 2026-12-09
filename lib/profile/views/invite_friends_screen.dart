@@ -43,14 +43,7 @@ class InviteFriendsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text('Invite Friends', style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: Get.back,
-        ),
+        title: Text('Invite Friends'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
@@ -60,11 +53,11 @@ class InviteFriendsScreen extends StatelessWidget {
               width: 96,
               height: 96,
               decoration: BoxDecoration(
-                color: AppStyles.primaryColor.withValues(alpha: .15),
+                color: AppStyles.surfaceSunken,
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.card_giftcard_rounded,
-                  size: 44, color: AppStyles.primaryColor),
+                  size: 44, color: AppStyles.ink),
             ),
           ),
           const SizedBox(height: 20),

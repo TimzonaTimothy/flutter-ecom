@@ -81,21 +81,12 @@ class _ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Update Profile", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Update Profile"),
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
           return Center(
-              child: CircularProgressIndicator(color: AppStyles.primaryColor));
+              child: CircularProgressIndicator());
         }
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -134,24 +125,28 @@ class _ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
                         // Initials show when there's no photo or it fails.
                         return CircleAvatar(
                           radius: 80,
-                          backgroundColor:
-                              AppStyles.primaryColor.withValues(alpha: .18),
+                          backgroundColor: AppStyles.surfaceSunken,
                           foregroundImage: image,
                           onForegroundImageError:
                               image == null ? null : (_, __) {},
                           child: Text(initials.isEmpty ? '?' : initials,
                               style: AppStyles.headLineStyle1.copyWith(
                                   fontSize: 40,
-                                  color: AppStyles.primaryColor)),
+                                  color: AppStyles.ink)),
                         );
                       }),
                       GestureDetector(
                         onTap: _pickImage,
-                        child: CircleAvatar(
-                          radius: 16,
-                          backgroundColor: AppStyles.primaryColor,
-                          child: Icon(Icons.edit,
-                              size: 16, color: AppStyles.whiteColor),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: AppStyles.ink,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppStyles.surface, width: 2),
+                          ),
+                          child: const Icon(Icons.photo_camera_outlined,
+                              size: 16, color: AppStyles.surface),
                         ),
                       ),
                     ],
@@ -237,28 +232,28 @@ class _ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
                         labelStyle: const TextStyle(
                             fontFamily: 'Roboto',
                             fontSize: 16,
-                            color: Colors.black54,
+                            color: AppStyles.inkSecondary,
                             fontWeight: FontWeight.w600),
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10.0),
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                             borderSide: BorderSide(
-                                color: AppStyles.primaryColor, width: 0.5)),
+                                color: AppStyles.ink, width: 0.5)),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10.0),
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                             borderSide: BorderSide(
-                                color: AppStyles.primaryColor, width: 0.5)),
+                                color: AppStyles.ink, width: 0.5)),
                         disabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10.0),
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                             borderSide: BorderSide(
-                                color: AppStyles.primaryColor, width: 0.5)),
+                                color: AppStyles.ink, width: 0.5)),
                         errorBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10.0),
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                             borderSide: BorderSide(
-                                color: AppStyles.primaryColor, width: 0.5)),
+                                color: AppStyles.ink, width: 0.5)),
                         focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10.0),
+                            borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                             borderSide: BorderSide(
-                                color: AppStyles.primaryColor, width: 0.5)),
+                                color: AppStyles.ink, width: 0.5)),
                         filled: true,
                         fillColor: AppStyles.bgColor,
                         contentPadding: const EdgeInsets.symmetric(
@@ -268,8 +263,7 @@ class _ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
                       dropdownColor: AppStyles.bgColor,
                       icon: Icon(
                         Icons.arrow_drop_down,
-                        color: AppStyles
-                            .primaryColor, // Changes the color of the dropdown icon
+                        color: AppStyles.ink,
                         size: 28, // Changes the size of the dropdown icon
                       ),
                       iconSize: 28, // Further controls the size of the icon
@@ -307,7 +301,7 @@ class _ProfileUpdateScreenState extends State<ProfileUpdateScreen> {
                     const SizedBox(height: 20),
                     Text(
                       controller.errorMessage.value,
-                      style: AppStyles.textStyle.copyWith(color: Colors.red),
+                      style: AppStyles.textStyle.copyWith(color: AppStyles.danger),
                       textAlign: TextAlign.center,
                     ),
                   ],

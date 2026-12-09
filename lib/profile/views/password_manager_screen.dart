@@ -38,16 +38,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Password Manager", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Password Manager"),
       ),
       body: Obx(() {
         return SingleChildScrollView(
@@ -74,7 +65,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                     child: Text(
                       "Forgot Password?",
                       style: AppStyles.textStyle.copyWith(
-                        color: AppStyles.primaryColor,
+                        color: AppStyles.ink,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -112,7 +103,7 @@ class _PasswordManagerScreenState extends State<PasswordManagerScreen> {
                   const SizedBox(height: 20),
                   Text(
                     controller.errorMessage.value,
-                    style: AppStyles.textStyle.copyWith(color: Colors.red),
+                    style: AppStyles.textStyle.copyWith(color: AppStyles.danger),
                     textAlign: TextAlign.center,
                   ),
                 ],

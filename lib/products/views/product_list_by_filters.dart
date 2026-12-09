@@ -46,25 +46,16 @@ class ProductListByFilters extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
         title: Obx(() => Text(
           filterController.hasActiveFilters 
               ? "Filtered Products" 
               : "All Products", 
           style: AppStyles.headLineStyle2
         )),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
         // actions: [
         //   Obx(() => filterController.hasActiveFilters
         //       ? IconButton(
-        //           icon: Icon(Icons.clear_all, color: AppStyles.primaryColor),
+        //           icon: Icon(Icons.clear_all, color: AppStyles.ink),
         //           onPressed: () {
         //             filterController.resetFilters();
         //           },
@@ -81,10 +72,10 @@ class ProductListByFilters extends StatelessWidget {
                   margin: const EdgeInsets.all(16),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppStyles.primaryColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
+                    color: AppStyles.surfaceSunken,
+                    borderRadius: BorderRadius.circular(AppStyles.radiusSm),
                     border: Border.all(
-                      color: AppStyles.primaryColor.withOpacity(0.3),
+                      color: AppStyles.surfaceSunken,
                     ),
                   ),
                   child: Column(
@@ -94,7 +85,7 @@ class ProductListByFilters extends StatelessWidget {
                         'Active Filters:',
                         style: AppStyles.textStyle.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: AppStyles.primaryColor,
+                          color: AppStyles.ink,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -127,13 +118,13 @@ class ProductListByFilters extends StatelessWidget {
                       Icon(
                         Icons.error_outline,
                         size: 64,
-                        color: Colors.red.withOpacity(0.5),
+                        color: AppStyles.danger.withOpacity(0.5),
                       ),
                       const SizedBox(height: 16),
                       Text(
                         filterController.errorMessage.value,
                         style: AppStyles.textStyle.copyWith(
-                          color: Colors.red,
+                          color: AppStyles.danger,
                           fontSize: 16,
                         ),
                         textAlign: TextAlign.center,
@@ -143,12 +134,9 @@ class ProductListByFilters extends StatelessWidget {
                         onPressed: () {
                           filterController.loadFilterOptions();
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppStyles.primaryColor,
-                        ),
                         child: Text(
                           'Retry',
-                          style: TextStyle(color: AppStyles.whiteColor),
+                          style: TextStyle(color: AppStyles.ink),
                         ),
                       ),
                     ],
@@ -192,12 +180,9 @@ class ProductListByFilters extends StatelessWidget {
                           onPressed: () {
                             filterController.resetFilters();
                           },
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: AppStyles.primaryColor),
-                          ),
                           child: Text(
                             'Clear Filters',
-                            style: TextStyle(color: AppStyles.primaryColor),
+                            style: TextStyle(color: AppStyles.ink),
                           ),
                         ),
                       ],
@@ -275,7 +260,7 @@ class ProductListByFilters extends StatelessWidget {
       //   backgroundColor: AppStyles.primaryColor,
       //   child: Icon(
       //     Icons.filter_list,
-      //     color: AppStyles.whiteColor,
+      //     color: AppStyles.ink,
       //   ),
       // ),
     );

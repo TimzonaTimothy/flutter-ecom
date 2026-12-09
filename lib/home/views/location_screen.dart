@@ -32,16 +32,7 @@ class _LocationScreenState extends State<LocationScreen> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Location", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Location"),
       ),
       body: Center(
         child: Padding(
@@ -49,13 +40,18 @@ class _LocationScreenState extends State<LocationScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircleAvatar(
-                radius: 80,
-                backgroundColor: AppStyles.primaryColor,
+              Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  color: AppStyles.surface,
+                  borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+                  boxShadow: AppStyles.elevation1,
+                ),
                 child: const Icon(
-                  Icons.location_on,
-                  size: 80,
-                  color: Colors.white,
+                  Icons.location_on_outlined,
+                  size: 48,
+                  color: AppStyles.ink,
                 ),
               ),
               const SizedBox(height: 24),

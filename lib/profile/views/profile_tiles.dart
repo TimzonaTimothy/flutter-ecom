@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../base/res/styles/app_styles.dart';
 
-/// Small grey label above a group of profile/settings rows.
+/// Muted label above a group of rows.
 class ProfileSectionHeader extends StatelessWidget {
   const ProfileSectionHeader(this.title, {super.key});
   final String title;
@@ -10,21 +10,49 @@ class ProfileSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 4),
+      padding: const EdgeInsets.fromLTRB(4, 26, 4, 10),
       child: Text(
         title.toUpperCase(),
-        style: AppStyles.textStyle.copyWith(
-          color: AppStyles.greColor,
-          fontSize: 12,
+        style: AppType.meta.copyWith(
+          fontSize: 11,
           fontWeight: FontWeight.w600,
-          letterSpacing: .8,
+          letterSpacing: 1.2,
         ),
       ),
     );
   }
 }
 
-/// One row in the profile/settings lists.
+/// A floating card that holds [ProfileTile]s separated by hairlines,
+/// the same surface and elevation as cards on the home screen.
+class ProfileGroup extends StatelessWidget {
+  const ProfileGroup({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppStyles.surface,
+        borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+        boxShadow: AppStyles.elevation1,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 1, indent: 68, color: AppStyles.hairline),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One row in profile/settings lists: tinted icon tile, title, optional
+/// subtitle and a chevron when tappable.
 class ProfileTile extends StatelessWidget {
   const ProfileTile({
     super.key,
@@ -49,25 +77,53 @@ class ProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        ListTile(
-          contentPadding: const EdgeInsets.symmetric(vertical: 2),
-          leading: Icon(icon, color: color ?? AppStyles.primaryColor),
-          title: Text(title, style: TextStyle(fontSize: 16, color: color)),
-          subtitle: subtitle == null
-              ? null
-              : Text(subtitle!,
-                  style: TextStyle(fontSize: 13, color: AppStyles.greColor)),
-          trailing: trailing ??
-              (onTap == null
-                  ? null
-                  : const Icon(Icons.arrow_forward_ios, size: 16)),
-          onTap: onTap,
+    final fg = color ?? AppStyles.ink;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: color?.withValues(alpha: .10) ?? AppStyles.surfaceSunken,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 20, color: fg),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: AppType.titleStrong.copyWith(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w500,
+                            color: fg)),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(subtitle!, style: AppType.meta),
+                    ],
+                  ],
+                ),
+              ),
+              DefaultTextStyle(
+                style: AppType.meta,
+                child: trailing ??
+                    (onTap == null
+                        ? const SizedBox.shrink()
+                        : const Icon(Icons.chevron_right_rounded,
+                            size: 22, color: AppStyles.inkTertiary)),
+              ),
+            ],
+          ),
         ),
-        Divider(
-            height: 0, color: AppStyles.whiteSmokeColor.withValues(alpha: .2)),
-      ],
+      ),
     );
   }
 }

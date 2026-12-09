@@ -71,9 +71,9 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
         foregroundColor: AppStyles.blackColor,
       );
 
+  // Outline buttons take the theme's hairline border and pill shape.
   ButtonStyle get _secondaryAction => OutlinedButton.styleFrom(
-        foregroundColor: AppStyles.blackColor,
-        side: BorderSide(color: AppStyles.primaryColor),
+        foregroundColor: AppStyles.ink,
       );
 
   TextStyle get _heading =>
@@ -87,7 +87,7 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         margin: margin,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppStyles.radiusLg)),
         child: Padding(padding: const EdgeInsets.all(16), child: child),
       );
 
@@ -95,16 +95,11 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: AppStyles.bgColor,
         appBar: AppBar(
-          backgroundColor: AppStyles.whiteColor,
-          surfaceTintColor: Colors.transparent,
           foregroundColor: AppStyles.blackColor,
-          centerTitle: true,
           title: Text(
             widget.orderId == null
                 ? 'Order Details'
-                : '${widget.isReceipt ? 'Receipt' : 'Order'} #${widget.orderId}',
-            style: AppStyles.headLineStyle2,
-          ),
+                : '${widget.isReceipt ? 'Receipt' : 'Order'} #${widget.orderId}'),
           actions: [
             IconButton(
                 tooltip: 'Refresh order',
@@ -114,7 +109,7 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
         ),
         body: _loading
             ? Center(
-                child: CircularProgressIndicator(color: AppStyles.primaryColor))
+                child: CircularProgressIndicator())
             : _error != null
                 ? Center(
                     child: Padding(
@@ -133,12 +128,14 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
                     ]),
                   ))
                 : RefreshIndicator(
-                    color: AppStyles.primaryColor,
+                    color: AppStyles.ink,
                     backgroundColor: AppStyles.whiteColor,
                     onRefresh: _load,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(16),
+                      // Bottom: clear the home indicator below the actions.
+                      padding: EdgeInsets.fromLTRB(16, 16, 16,
+                          24 + MediaQuery.paddingOf(context).bottom),
                       children: [
                         _status(_order!),
                         const SizedBox(height: 20),
@@ -204,39 +201,51 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
                             ],
                           ),
                         ),
-                        if (!widget.isReceipt) const SizedBox(height: 16),
-                        if (!widget.isReceipt && _order!.id != null)
-                          OutlinedButton.icon(
-                            style: _secondaryAction,
-                            onPressed: () => Get.to(
-                                () => OrderHelpScreen(orderId: _order!.id!)),
-                            icon: const Icon(Icons.help_outline),
-                            label: const Text('Get help with this order'),
+                        if (!widget.isReceipt) ...[
+                          const SizedBox(height: 20),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 10,
+                            children: [
+                              if (_order!.id != null)
+                                OutlinedButton.icon(
+                                  style: _secondaryAction,
+                                  onPressed: () => Get.to(() =>
+                                      OrderHelpScreen(orderId: _order!.id!)),
+                                  icon: const Icon(Icons.help_outline, size: 20),
+                                  label: const Text('Get help with this order'),
+                                ),
+                              if (_order!.paymentStatus == 'Paid')
+                                OutlinedButton.icon(
+                                  style: _secondaryAction,
+                                  onPressed: () => Get.to(() => TrackOrderPage(
+                                      orderId: widget.orderId,
+                                      isReceipt: true)),
+                                  icon: const Icon(Icons.receipt_long_outlined,
+                                      size: 20),
+                                  label: const Text('View Receipt'),
+                                ),
+                              if (_order!.deliveryStatus == 'Delivered' ||
+                                  _order!.deliveryStatus == 'Cancelled')
+                                Obx(() {
+                                  final busy = controller.reorderingIds
+                                      .contains(widget.orderId);
+                                  return FilledButton.icon(
+                                    style: _primaryAction,
+                                    onPressed: busy
+                                        ? null
+                                        : () => controller
+                                            .buyAgain(widget.orderId!),
+                                    icon: const Icon(
+                                        Icons.shopping_cart_outlined,
+                                        size: 20),
+                                    label:
+                                        Text(busy ? 'Adding…' : 'Buy Again'),
+                                  );
+                                }),
+                            ],
                           ),
-                        if (!widget.isReceipt &&
-                            _order!.paymentStatus == 'Paid')
-                          OutlinedButton.icon(
-                            style: _secondaryAction,
-                            onPressed: () => Get.to(() => TrackOrderPage(
-                                orderId: widget.orderId, isReceipt: true)),
-                            icon: const Icon(Icons.receipt_long_outlined),
-                            label: const Text('View Receipt'),
-                          ),
-                        if (!widget.isReceipt &&
-                            (_order!.deliveryStatus == 'Delivered' ||
-                                _order!.deliveryStatus == 'Cancelled'))
-                          Obx(() {
-                            final busy = controller.reorderingIds
-                                .contains(widget.orderId);
-                            return FilledButton.icon(
-                              style: _primaryAction,
-                              onPressed: busy
-                                  ? null
-                                  : () => controller.buyAgain(widget.orderId!),
-                              icon: const Icon(Icons.shopping_cart_outlined),
-                              label: Text(busy ? 'Adding…' : 'Buy Again'),
-                            );
-                          }),
+                        ],
                       ],
                     ),
                   ),
@@ -256,7 +265,7 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
               color: cancelled
                   ? AppStyles.bgColor
                   : AppStyles.primaryColor.withValues(alpha: .18),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppStyles.radiusLg),
             ),
             child: Text(order.deliveryStatus ?? 'Status unavailable',
                 style: _caption.copyWith(
@@ -319,7 +328,7 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                 child: ColoredBox(
                   color: AppStyles.bgColor,
                   child: SizedBox(

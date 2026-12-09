@@ -34,16 +34,7 @@ class _ShippingTypeState extends State<ShippingType> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Shipping Type", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Shipping Type"),
       ),
       body: Column(
         children: [
@@ -110,7 +101,7 @@ class ShippingTypeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.flight, color: AppStyles.primaryColor),
+              Icon(Icons.flight, color: AppStyles.ink),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -128,7 +119,6 @@ class ShippingTypeCard extends StatelessWidget {
                 value: true,
                 groupValue: isSelected,
                 onChanged: (_) => onTap(),
-                activeColor: AppStyles.primaryColor,
               ),
              
             ],

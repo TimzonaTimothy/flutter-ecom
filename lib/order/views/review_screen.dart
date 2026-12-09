@@ -148,12 +148,9 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
     if (!_isInitialized) {
       return Scaffold(
         appBar: AppBar(
-          backgroundColor: AppStyles.bgColor,
-          elevation: 0,
-          title: Text("Leave Review", style: AppStyles.headLineStyle2),
-          centerTitle: true,
+          title: Text("Leave Review"),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppStyles.ink),
             onPressed: _safeNavigateBack,
           ),
         ),
@@ -161,7 +158,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircularProgressIndicator(color: AppStyles.primaryColor),
+              CircularProgressIndicator(),
               const SizedBox(height: 16),
               Text(
                 'Initializing...',
@@ -175,8 +172,6 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
         title: GetX<ReviewController>(
           init: reviewController,
           tag: _reviewTag,
@@ -187,9 +182,8 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
             style: AppStyles.headLineStyle2,
           ),
         ),
-        centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppStyles.ink),
           onPressed: _safeNavigateBack,
         ),
       ),
@@ -207,26 +201,12 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    style: ButtonStyle(
-                      padding: WidgetStateProperty.all(
-                          const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 14)),
-                      backgroundColor: WidgetStateProperty.all(
-                          AppStyles.primaryColor.withOpacity(0.1)),
-                      shape: WidgetStateProperty.all(
-                        RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20)),
-                      ),
-                      side: WidgetStateProperty.all(
-                        BorderSide(color: AppStyles.primaryColor, width: 0.5),
-                      ),
-                    ),
                     onPressed:
                         controller.isLoading.value ? null : _safeNavigateBack,
                     child: Text(
                       'Cancel',
                       style: AppStyles.headLineStyle3
-                          .copyWith(color: AppStyles.primaryColor),
+                          .copyWith(color: AppStyles.ink),
                     ),
                   ),
                 ),
@@ -235,26 +215,19 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
                   child: ElevatedButton(
                     onPressed:
                         controller.isLoading.value ? null : _submitReview,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppStyles.primaryColor,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
-                    ),
                     child: controller.isLoading.value
                         ? const SizedBox(
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
-                                color: Colors.white, strokeWidth: 2),
+                                color: AppStyles.ink, strokeWidth: 2),
                           )
                         : Text(
                             controller.hasExistingReview.value
                                 ? "Update"
                                 : "Submit",
                             style: AppStyles.headLineStyle3
-                                .copyWith(color: AppStyles.whiteColor),
+                                .copyWith(color: AppStyles.ink),
                           ),
                   ),
                 ),
@@ -272,7 +245,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
           if (controller.isLoading.value &&
               !controller.hasExistingReview.value) {
             return Center(
-              child: CircularProgressIndicator(color: AppStyles.primaryColor),
+              child: CircularProgressIndicator(),
             );
           }
 
@@ -317,9 +290,9 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
                         direction: Axis.horizontal,
                         allowHalfRating: false,
                         itemCount: 5,
-                        unratedColor: Colors.grey.shade300,
+                        unratedColor: AppStyles.hairline,
                         itemBuilder: (context, _) =>
-                            const Icon(Icons.star, color: Colors.amber),
+                            const Icon(Icons.star_rounded, color: AppStyles.ink),
                         onRatingUpdate: (rating) {
                           controller.updateRating(rating);
                         },
@@ -353,9 +326,9 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
           decoration: InputDecoration(
             hintText: 'Enter review subject (e.g., "Great product!")',
             filled: true,
-            fillColor: Colors.grey.shade100,
+            fillColor: AppStyles.surfaceSunken,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppStyles.radiusMd),
               borderSide: BorderSide.none,
             ),
           ),
@@ -378,9 +351,9 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
           decoration: InputDecoration(
             hintText: 'Tell others about your experience with this product...',
             filled: true,
-            fillColor: Colors.grey.shade100,
+            fillColor: AppStyles.surfaceSunken,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppStyles.radiusMd),
               borderSide: BorderSide.none,
             ),
           ),
@@ -401,11 +374,11 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
           },
           child: Row(
             children: [
-              Icon(Icons.camera_alt_outlined, color: AppStyles.primaryColor),
+              Icon(Icons.camera_alt_outlined, color: AppStyles.ink),
               const SizedBox(width: 6),
               Text(
                 'Add photo (optional)',
-                style: GoogleFonts.poppins(color: AppStyles.primaryColor),
+                style: AppType.label,
               ),
             ],
           ),
@@ -416,7 +389,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.blue.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppStyles.radiusSm),
               border: Border.all(color: Colors.blue.withOpacity(0.3)),
             ),
             child: Row(
@@ -444,7 +417,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppStyles.radiusMd),
           child: currentProduct!.imageUrls.isNotEmpty
               ? Image.network(
                   currentProduct!.imageUrls.first,
@@ -455,17 +428,17 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
                     return Container(
                       width: 100,
                       height: 100,
-                      color: Colors.grey.shade200,
+                      color: AppStyles.surfaceSunken,
                       child: const Icon(Icons.image_not_supported,
-                          color: Colors.grey),
+                          color: AppStyles.inkTertiary),
                     );
                   },
                 )
               : Container(
                   width: 100,
                   height: 100,
-                  color: Colors.grey.shade200,
-                  child: const Icon(Icons.image, color: Colors.grey),
+                  color: AppStyles.surfaceSunken,
+                  child: const Icon(Icons.image, color: AppStyles.inkTertiary),
                 ),
         ),
         const SizedBox(width: 12),
@@ -484,7 +457,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
               const SizedBox(height: 4),
               Text(
                 'Size: ${currentProduct!.sizes.isNotEmpty ? currentProduct!.sizes.first : 'N/A'} | Qty: ${currentProduct!.quantity ?? 0}pcs',
-                style: TextStyle(color: Colors.grey[600]),
+                style: TextStyle(color: AppStyles.inkSecondary),
               ),
               const SizedBox(height: 4),
               Text(
@@ -505,8 +478,8 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
+        color: AppStyles.surfaceSunken,
+        borderRadius: BorderRadius.circular(AppStyles.radiusMd),
       ),
       child: Row(
         children: [
@@ -514,10 +487,10 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(10),
+              color: AppStyles.hairline,
+              borderRadius: BorderRadius.circular(AppStyles.radiusMd),
             ),
-            child: const Icon(Icons.shopping_bag, color: Colors.grey, size: 40),
+            child: const Icon(Icons.shopping_bag, color: AppStyles.inkTertiary, size: 40),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -534,7 +507,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
                 const SizedBox(height: 4),
                 Text(
                   'Share your experience with this product',
-                  style: TextStyle(color: Colors.grey[600]),
+                  style: TextStyle(color: AppStyles.inkSecondary),
                 ),
               ],
             ),
@@ -549,16 +522,16 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.red.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.withOpacity(0.3)),
+        color: AppStyles.danger.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+        border: Border.all(color: AppStyles.danger.withOpacity(0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const Icon(
             Icons.error_outline,
-            color: Colors.red,
+            color: AppStyles.danger,
             size: 40,
           ),
           const SizedBox(height: 16),
@@ -567,7 +540,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
             style: GoogleFonts.poppins(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: Colors.red.shade700,
+              color: AppStyles.danger,
             ),
             textAlign: TextAlign.center,
           ),
@@ -575,7 +548,7 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
           Text(
             'We couldn’t load the product details needed to leave a review. Please try again or go back.',
             style: AppStyles.textStyle.copyWith(
-              color: Colors.grey[600],
+              color: AppStyles.inkSecondary,
               fontSize: 14,
             ),
             textAlign: TextAlign.center,
@@ -586,29 +559,10 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
             children: [
               OutlinedButton(
                 onPressed: _safeNavigateBack,
-                style: ButtonStyle(
-                  padding: WidgetStateProperty.all(
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  ),
-                  backgroundColor: WidgetStateProperty.all(
-                    AppStyles.whiteSmokeColor.withOpacity(0.1),
-                  ),
-                  shape: WidgetStateProperty.all(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  side: WidgetStateProperty.all(
-                    BorderSide(
-                      color: AppStyles.primaryColor,
-                      width: 0.5,
-                    ),
-                  ),
-                ),
                 child: Text(
                   'Go Back',
                   style: AppStyles.headLineStyle3.copyWith(
-                    color: AppStyles.primaryColor,
+                    color: AppStyles.ink,
                   ),
                 ),
               ),
@@ -621,18 +575,10 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
                   setState(() => _isInitialized = true);
                   _initializeProduct(); // Retry product initialization
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppStyles.primaryColor,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
                 child: Text(
                   'Retry',
                   style: AppStyles.headLineStyle3.copyWith(
-                    color: AppStyles.whiteColor,
+                    color: AppStyles.ink,
                   ),
                 ),
               ),

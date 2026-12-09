@@ -31,14 +31,7 @@ class LegalPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text(title, style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: Get.back,
-        ),
+        title: Text(title),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
@@ -52,7 +45,7 @@ class LegalPage extends StatelessWidget {
             Text(
               '${i + 1}. ${section.title}',
               style: AppStyles.headLineStyle3
-                  .copyWith(color: AppStyles.primaryColor),
+                  .copyWith(color: AppStyles.ink),
             ),
             for (final point in section.points)
               Padding(
@@ -80,13 +73,13 @@ class LegalPage extends StatelessWidget {
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
               onPressed: () => Get.toNamed(RouteNames.helpCenter),
               child: Text('Open Help Center',
-                  style: TextStyle(color: AppStyles.primaryColor)),
+                  style: TextStyle(color: AppStyles.ink)),
             ),
           ),
           const SizedBox(height: 20),
           Center(
             child: Text('© ${DateTime.now().year} ${AppInfo.name}',
-                style: TextStyle(color: Colors.grey[600])),
+                style: TextStyle(color: AppStyles.inkSecondary)),
           ),
         ],
       ),

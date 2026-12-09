@@ -27,75 +27,76 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text('Settings', style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: Get.back,
-        ),
+        title: Text('Settings'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
         children: [
           const ProfileSectionHeader('Account'),
-          ProfileTile(
-            icon: Icons.person_outline,
-            title: 'Edit profile',
-            onTap: () => Get.toNamed(RouteNames.editProfile),
-          ),
-          ProfileTile(
-            icon: Icons.lock_outline,
-            title: 'Change password',
-            onTap: () => Get.toNamed(RouteNames.passwordManager),
-          ),
-          ProfileTile(
-            icon: Icons.location_on_outlined,
-            title: 'Shipping addresses',
-            onTap: () => Get.toNamed(RouteNames.addresses),
-          ),
+          ProfileGroup(children: [
+            ProfileTile(
+              icon: Icons.person_outline,
+              title: 'Edit profile',
+              onTap: () => Get.toNamed(RouteNames.editProfile),
+            ),
+            ProfileTile(
+              icon: Icons.lock_outline,
+              title: 'Change password',
+              onTap: () => Get.toNamed(RouteNames.passwordManager),
+            ),
+            ProfileTile(
+              icon: Icons.location_on_outlined,
+              title: 'Shipping addresses',
+              onTap: () => Get.toNamed(RouteNames.addresses),
+            ),
+          ]),
           const ProfileSectionHeader('Preferences'),
-          ProfileTile(
-            icon: Icons.notifications_none,
-            title: 'Notifications',
-            onTap: () => Get.toNamed(RouteNames.notificationSettings),
-          ),
-          Obx(() => ProfileTile(
-                icon: Icons.vibration,
-                title: 'Haptic feedback',
-                subtitle: 'Vibrate on alerts and confirmations',
-                trailing: Switch.adaptive(
-                  value: AppSettings.haptics.value,
-                  activeTrackColor: AppStyles.primaryColor,
-                  onChanged: AppSettings.setHaptics,
-                ),
-                onTap: () => AppSettings.setHaptics(!AppSettings.haptics.value),
-              )),
+          ProfileGroup(children: [
+            ProfileTile(
+              icon: Icons.notifications_none,
+              title: 'Notifications',
+              onTap: () => Get.toNamed(RouteNames.notificationSettings),
+            ),
+            Obx(() => ProfileTile(
+                  icon: Icons.vibration,
+                  title: 'Haptic feedback',
+                  subtitle: 'Vibrate on alerts and confirmations',
+                  trailing: Switch.adaptive(
+                    activeTrackColor: AppStyles.primaryColor,
+                    value: AppSettings.haptics.value,
+                    onChanged: AppSettings.setHaptics,
+                  ),
+                  onTap: () => AppSettings.setHaptics(!AppSettings.haptics.value),
+                )),
+          ]),
           const ProfileSectionHeader('Storage'),
-          ProfileTile(
-            icon: Icons.cleaning_services_outlined,
-            title: 'Clear image cache',
-            subtitle: 'Reloads product photos fresh',
-            trailing: const SizedBox.shrink(),
-            onTap: _clearImageCache,
-          ),
+          ProfileGroup(children: [
+            ProfileTile(
+              icon: Icons.cleaning_services_outlined,
+              title: 'Clear image cache',
+              subtitle: 'Reloads product photos fresh',
+              trailing: const SizedBox.shrink(),
+              onTap: _clearImageCache,
+            ),
+          ]),
           const ProfileSectionHeader('About'),
-          ProfileTile(
-            icon: Icons.description_outlined,
-            title: 'Terms & Conditions',
-            onTap: () => Get.toNamed(RouteNames.terms),
-          ),
-          ProfileTile(
-            icon: Icons.privacy_tip_outlined,
-            title: 'Privacy Policy',
-            onTap: () => Get.toNamed(RouteNames.privacyPolicy),
-          ),
-          const ProfileTile(
-            icon: Icons.info_outline,
-            title: 'App version',
-            trailing: Text('${AppInfo.version} (${AppInfo.build})'),
-          ),
+          ProfileGroup(children: [
+            ProfileTile(
+              icon: Icons.description_outlined,
+              title: 'Terms & Conditions',
+              onTap: () => Get.toNamed(RouteNames.terms),
+            ),
+            ProfileTile(
+              icon: Icons.privacy_tip_outlined,
+              title: 'Privacy Policy',
+              onTap: () => Get.toNamed(RouteNames.privacyPolicy),
+            ),
+            const ProfileTile(
+              icon: Icons.info_outline,
+              title: 'App version',
+              trailing: Text('${AppInfo.version} (${AppInfo.build})'),
+            ),
+          ]),
         ],
       ),
     );

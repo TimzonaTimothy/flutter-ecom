@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../base/res/styles/app_styles.dart';
+import '../../base/widgets/retry_network_image.dart';
+import '../../base/widgets/app_surfaces.dart';
 import '../../base/utils/snackbar.dart';
 import '../../base/widgets/primary_button.dart';
 import '../controllers/address_controller.dart';
@@ -35,19 +37,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        elevation: 0,
-        title: Text("Checkout", style: AppStyles.headLineStyle2),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        title: Text("Checkout"),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         child: PrimaryButton(
           verticalPadding: 10,
           horizontalPadding: 100,
@@ -68,8 +61,10 @@ class _CheckoutPageState extends State<CheckoutPage> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         children: [
-          Text("Shipping Address", style: AppStyles.headLineStyle3),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
+          Text('Shipping address',
+              style: AppType.section.copyWith(fontSize: 16)),
+          const SizedBox(height: 12),
 
           Obx(() {
             if (addressController.isLoading.value) {
@@ -85,7 +80,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               return _buildNoAddressWidget();
             }
 
-            return _buildAddressSection(selectedAddress);
+            return AppCard(child: _buildAddressSection(selectedAddress));
           }),
           // Divider(
           //     color: AppStyles.whiteSmokeColor.withOpacity(0.2), height: 32),
@@ -93,11 +88,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
           // const SizedBox(height: 8),
           // _buildShippingTypeSection(),
 
-          Divider(
-              color: AppStyles.whiteSmokeColor.withOpacity(0.2), height: 32),
-          const Text("Order List",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 26),
+          Text('Order summary', style: AppType.section.copyWith(fontSize: 16)),
+          const SizedBox(height: 12),
           // ..._buildOrderItems(),
           Obx(() => Column(
                 children: _buildOrderItems(),
@@ -110,7 +103,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   Widget _buildAddressSection(AddressModel address) {
     return Row(
       children: [
-        Icon(Icons.location_on_outlined, color: AppStyles.primaryColor),
+        Icon(Icons.location_on_outlined, color: AppStyles.ink),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -128,13 +121,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppStyles.primaryColor,
-                        borderRadius: BorderRadius.circular(10),
+                        color: AppStyles.surfaceSunken,
+                        borderRadius:
+                            BorderRadius.circular(AppStyles.radiusPill),
                       ),
                       child: Text(
                         "Default",
                         style: AppStyles.textStyle.copyWith(
-                          color: Colors.white,
+                          color: AppStyles.ink,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -172,9 +166,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
             }
           },
           child: Text(
-            "CHANGE",
+            "Change",
             style: AppStyles.headLineStyle4
-                .copyWith(color: AppStyles.primaryColor),
+                .copyWith(color: AppStyles.ink),
           ),
         )
       ],
@@ -186,7 +180,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         border: Border.all(color: AppStyles.whiteSmokeColor),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppStyles.radiusSm),
       ),
       child: Column(
         children: [
@@ -226,7 +220,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             child: Text(
               "ADD ADDRESS",
               style: AppStyles.headLineStyle4
-                  .copyWith(color: AppStyles.primaryColor),
+                  .copyWith(color: AppStyles.ink),
             ),
           ),
         ],
@@ -237,7 +231,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   Widget _buildShippingTypeSection() {
     return Row(
       children: [
-        Icon(Icons.local_shipping_outlined, color: AppStyles.primaryColor),
+        Icon(Icons.local_shipping_outlined, color: AppStyles.ink),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
@@ -260,9 +254,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
             );
           },
           child: Text(
-            "CHANGE",
+            "Change",
             style: AppStyles.headLineStyle4
-                .copyWith(color: AppStyles.primaryColor),
+                .copyWith(color: AppStyles.ink),
           ),
         )
       ],
@@ -271,48 +265,41 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
   List<Widget> _buildOrderItems() {
     return cartController.cartItems.map((item) {
-      return Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
+      final details = [
+        if (item.size != null) 'Size ${item.size}',
+        if (item.color != null) item.color!,
+        'Qty ${item.quantity ?? 0}',
+      ].join('  ·  ');
+      return AppCard(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(10),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                _getImageUrl(item),
-                width: 80,
-                height: 80,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 80,
-                    height: 80,
-                    color: AppStyles.whiteSmokeColor,
-                    child: Icon(
-                      Icons.image_not_supported,
-                      color: AppStyles.textColor,
-                    ),
-                  );
-                },
+              borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+              child: ColoredBox(
+                color: AppStyles.surfaceSunken,
+                child: RetryNetworkImage(_getImageUrl(item),
+                    width: 72, height: 72),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     item.product?.title ?? 'Unknown Product',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: AppType.cardTitle.copyWith(fontWeight: FontWeight.w600),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (item.size != null) Text("Size: ${item.size}"),
-                  if (item.color != null) Text("Color: ${item.color}"),
-                  Text("Qty: ${item.quantity ?? 0}"),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
+                  Text(details, style: AppType.meta),
+                  const SizedBox(height: 8),
                   Text(
                     "\$${_getItemPrice(item).toStringAsFixed(2)}",
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: AppType.price.copyWith(fontSize: 15),
                   ),
                 ],
               ),
