@@ -1,7 +1,6 @@
-import 'package:ecom_app/base/res/styles/app_styles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'package:flutter/material.dart';
 import '../res/styles/app_styles.dart';
 
 class FilterChipsRow extends StatelessWidget {
@@ -19,28 +18,39 @@ class FilterChipsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 40,
+      height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: filters.length,
-        padding: const EdgeInsets.only(right: 10),
-        separatorBuilder: (context, index) => const SizedBox(width: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final isSelected = index == selectedIndex;
-          return GestureDetector(
-            onTap: () => onSelected(index),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              decoration: BoxDecoration(
-                color: isSelected ? AppStyles.primaryColor : Colors.white,
-                border: Border.all(color: Colors.grey.shade300),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                filters[index],
-                style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.black87,
-                  fontWeight: FontWeight.w600,
+          return Semantics(
+            button: true,
+            selected: isSelected,
+            child: GestureDetector(
+              onTap: () {
+                if (!isSelected) HapticFeedback.selectionClick();
+                onSelected(index);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOut,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: isSelected ? AppStyles.ink : AppStyles.surface,
+                  border: Border.all(
+                    color: isSelected ? AppStyles.ink : AppStyles.hairline,
+                  ),
+                  borderRadius: BorderRadius.circular(AppStyles.radiusPill),
+                ),
+                child: Text(
+                  filters[index],
+                  style: AppType.label.copyWith(
+                    color: isSelected ? AppStyles.surface : AppStyles.inkSecondary,
+                  ),
                 ),
               ),
             ),

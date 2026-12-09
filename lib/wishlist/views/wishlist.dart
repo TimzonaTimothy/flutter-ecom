@@ -22,7 +22,7 @@ class _WishListScreenState extends State<WishListScreen> {
   int selectedFilterIndex = 0;
   late WishlistController wishlistController;
 
-  final List<String> filters = ['All', 'Man', 'Woman', 'Unisex'];
+  final List<String> filters = ['All', 'Men', 'Women', 'Unisex'];
 
   @override
   void initState() {

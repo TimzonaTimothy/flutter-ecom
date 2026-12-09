@@ -1,10 +1,11 @@
 import 'package:fluentui_icons/fluentui_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../base/res/media.dart';
 import '../../base/res/styles/app_styles.dart';
-import '../../base/widgets/app_double_text.dart';
+import '../../base/widgets/app_badge.dart';
 import '../../base/widgets/category_scroller.dart';
 import '../../base/widgets/category_shimmer.dart';
 import '../../base/widgets/filter_card.dart';
@@ -43,13 +44,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int selectedFilterIndex = 0;
 
+  // Order must match the filter indexes in ProductsController.applyFilter.
   final List<String> filters = [
     'All',
     'Newest',
     'Popular',
-    'Man',
-    'Woman',
-    'unisex'
+    'Men',
+    'Women',
+    'Unisex'
   ];
 
   @override
@@ -122,264 +124,210 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  static const _slideCopy = {
+    'jackets': ('New season', 'Layer up for\nthe cold', 'Shop jackets'),
+    'sneakers': ('Street ready', 'Fresh pairs,\nevery week', 'Shop sneakers'),
+    'watch': ('Timeless', 'Details that\nkeep time', 'Shop watches'),
+    't-shirts': ('Everyday', 'The perfect\nbasic tee', 'Shop tees'),
+    'pants': ('Tailored', 'A better fit\nstarts here', 'Shop pants'),
+    'glasses': ('See clearly', 'Frames with\npersonality', 'Shop glasses'),
+  };
+
+  void _openCategory(int id, String title) {
+    Get.to(
+      () => ProductListByCategory(
+          category: CategoryProductModel(id: id, title: title)),
+      transition: Transition.rightToLeftWithFade,
+      duration: const Duration(milliseconds: 500),
+    );
+  }
+
+  /// Up to three editorial slides built from real categories, each shown
+  /// with one of its own product photos.
+  List<HeroSlide> _heroSlides() {
+    final slides = <HeroSlide>[];
+    for (final category in categoryController.categories) {
+      final key = category.slug.toLowerCase();
+      final product = productsController.products.firstWhereOrNull((p) =>
+          p.category.id == category.id && (p.imageUrls?.isNotEmpty ?? false));
+      final image = product?.imageUrls!.first ?? category.image;
+      if (image.isEmpty) continue;
+      final copy = _slideCopy[key] ??
+          ('Featured', category.title, 'Shop ${category.title.toLowerCase()}');
+      slides.add(HeroSlide(
+        imageUrl: image,
+        eyebrow: copy.$1,
+        headline: copy.$2,
+        cta: copy.$3,
+        onTap: () => _openCategory(category.id, category.title),
+      ));
+      if (slides.length == 3) break;
+    }
+    return slides;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         automaticallyImplyLeading: false,
         backgroundColor: AppStyles.bgColor,
-        title: Container(
-          padding: const EdgeInsets.only(left: 10),
-          child: Column(
-            // mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(left: 5.0),
-                child: Text("Location",
-                    style: TextStyle(
-                      fontSize: 14,
-                    )),
-              ),
-              const SizedBox(height: 4),
-              GestureDetector(
-                onTap: () {
-                  Get.to(
-                    const LocationScreen(),
-                    transition: Transition.rightToLeftWithFade,
-                    duration: const Duration(milliseconds: 500),
-                  );
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+        toolbarHeight: 72,
+        titleSpacing: 20,
+        title: Semantics(
+          button: true,
+          label: 'Change delivery location',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              Get.to(
+                const LocationScreen(),
+                transition: Transition.rightToLeftWithFade,
+                duration: const Duration(milliseconds: 500),
+              );
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Deliver to', style: AppType.meta),
+                const SizedBox(height: 4),
+                Row(
                   children: [
-                    Icon(
-                      Icons.location_on,
-                      color: AppStyles.primaryColor,
-                    ),
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width * 0.5,
+                    const Icon(FluentSystemIcons.ic_fluent_location_regular,
+                        size: 18, color: AppStyles.ink),
+                    const SizedBox(width: 4),
+                    Flexible(
                       child: GetX<AddressController>(
                         init: AddressController.to,
                         builder: (controller) {
                           final address =
                               controller.selectedAddress.value?.address;
-
                           return Text(
-                            address ?? "Please select a location",
+                            address ?? 'Choose a location',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 16,
-                              color: AppStyles.primaryColor,
-                            ),
+                            style: AppType.titleStrong,
                           );
                         },
                       ),
                     ),
+                    const Icon(Icons.keyboard_arrow_down_rounded,
+                        size: 20, color: AppStyles.inkSecondary),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         actions: [
-          GestureDetector(
-            onTap: () {
-              // Get.to(const NotificationScreen());
-              Get.to(
-                () => NotificationScreen(),
-                transition: Transition.rightToLeftWithFade,
-                duration: const Duration(milliseconds: 500),
-              );
-            },
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(50),
-                  color: AppStyles.whiteSmokeColor),
-              child: Obx(() {
-                final notificationController =
-                    Get.find<NotificationController>();
-                return Badge.count(
-                  count: notificationController.unreadCount.value,
-                  child: Icon(
-                    Icons.notifications,
-                    color: AppStyles.textColor,
-                  ),
+          Semantics(
+            button: true,
+            label: 'Notifications',
+            child: GestureDetector(
+              onTap: () {
+                Get.to(
+                  () => NotificationScreen(),
+                  transition: Transition.rightToLeftWithFade,
+                  duration: const Duration(milliseconds: 500),
                 );
-              }),
+              },
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppStyles.surface,
+                  boxShadow: AppStyles.elevation1,
+                ),
+                alignment: Alignment.center,
+                child: Obx(() => AppBadge(
+                      count: notificationController.unreadCount.value,
+                      child: const Icon(
+                        FluentSystemIcons.ic_fluent_alert_regular,
+                        size: 22,
+                        color: AppStyles.ink,
+                      ),
+                    )),
+              ),
             ),
           ),
-          const SizedBox(
-            width: 20,
-          )
+          const SizedBox(width: 20),
         ],
       ),
       backgroundColor: AppStyles.bgColor,
       body: RefreshIndicator(
-        color: AppStyles.primaryColor,
-        backgroundColor: AppStyles.bgColor,
+        color: AppStyles.ink,
+        backgroundColor: AppStyles.surface,
         onRefresh: _onRefresh,
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 20),
-          shrinkWrap: true,
+          padding: const EdgeInsets.only(top: 8, bottom: 28),
           children: [
-            const SizedBox(
-              height: 20,
-            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Get.to(
-                          SearchScreen(),
-                          transition: Transition.rightToLeftWithFade,
-                          duration: const Duration(milliseconds: 500),
-                        );
-                      },
-                      child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                            color: AppStyles.whiteColor,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                                width: 1, color: AppStyles.whiteColor)),
-                        child: Row(
-                          children: [
-                            const SizedBox(
-                              width: 10,
-                            ),
-                            Icon(
-                              Icons.search,
-                              color: AppStyles.whiteSmokeColor,
-                            ),
-                            const SizedBox(
-                              width: 10,
-                            ),
-                            Text(
-                              'Search',
-                              style: AppStyles.textStyle
-                                  .copyWith(color: AppStyles.whiteSmokeColor),
-                            )
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(
-                    width: 10,
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Get.to(
-                        const FilterScreen(),
-                        transition: Transition.rightToLeftWithFade,
-                        duration: const Duration(milliseconds: 500),
-                      );
-                    },
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                          color: AppStyles.blackColor,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Icon(
-                        FluentSystemIcons.ic_fluent_filter_filled,
-                        color: AppStyles.whiteColor,
-                      ),
-                    ),
-                  )
-                ],
+              child: _SearchField(
+                onSearch: () => Get.to(
+                  SearchScreen(),
+                  transition: Transition.rightToLeftWithFade,
+                  duration: const Duration(milliseconds: 500),
+                ),
+                onFilter: () => Get.to(
+                  const FilterScreen(),
+                  transition: Transition.rightToLeftWithFade,
+                  duration: const Duration(milliseconds: 500),
+                ),
               ),
             ),
-            const SizedBox(
-              height: 20,
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: ImageSliders(),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 24),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: AppDoubleText(
-                bigText: 'Categories',
-                smallText: 'View all',
-                func: () {
-                  Get.to(
-                    () => const CategoryList(),
-                    transition: Transition.rightToLeftWithFade,
-                    duration: const Duration(milliseconds: 500),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(
-              height: 20,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 20),
               child: Obx(() {
-                if (categoryController.isLoading.value) {
-                  return const CategoryShimmer();
-                }
-
-                final items = categoryController.categories.map((category) {
-                  return {
-                    'label': category.title,
-                    'image': category.image,
-                  };
-                }).toList();
-
-                return CategoryScroller(
-                  items: items,
-                  onTap: (label) {
-                    final tappedCategory =
-                        categoryController.categories.firstWhere(
-                      (category) => category.title == label,
-                      orElse: () => throw Exception('Category not found'),
-                    );
-                    final categoryProduct = CategoryProductModel(
-                      id: tappedCategory.id,
-                      title: tappedCategory.title,
-                    );
-                    Get.to(
-                      () => ProductListByCategory(category: categoryProduct),
-                      transition: Transition.rightToLeftWithFade,
-                      duration: const Duration(milliseconds: 500),
-                    );
-                  },
-                );
+                final loading = categoryController.isLoading.value ||
+                    productsController.isLoad.value;
+                final slides = loading ? const <HeroSlide>[] : _heroSlides();
+                if (slides.isEmpty) return const _HeroPlaceholder();
+                return ImageSliders(slides: slides);
               }),
             ),
-            const SizedBox(
-              height: 20,
+            const SizedBox(height: 32),
+            _SectionHeader(
+              title: 'Shop by category',
+              onSeeAll: () => Get.to(
+                () => const CategoryList(),
+                transition: Transition.rightToLeftWithFade,
+                duration: const Duration(milliseconds: 500),
+              ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 20),
-              child: Obx(() => FilterChipsRow(
-                    filters: filters,
-                    selectedIndex: productsController.selectedFilterIndex.value,
-                    onSelected: (index) {
-                      productsController.applyFilter(index);
-                    },
-                  )),
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
+            Obx(() {
+              if (categoryController.isLoading.value) {
+                return const CategoryShimmer();
+              }
+              final categories = categoryController.categories;
+              return CategoryScroller(
+                items: [
+                  for (final c in categories)
+                    {'label': c.title, 'slug': c.slug, 'image': c.image},
+                ],
+                onTap: (label) {
+                  final c = categories.firstWhereOrNull((c) => c.title == label);
+                  if (c != null) _openCategory(c.id, c.title);
+                },
+              );
+            }),
+            const SizedBox(height: 28),
+            const _SectionHeader(title: 'Explore'),
+            const SizedBox(height: 14),
+            Obx(() => FilterChipsRow(
+                  filters: filters,
+                  selectedIndex: productsController.selectedFilterIndex.value,
+                  onSelected: productsController.applyFilter,
+                )),
+            const SizedBox(height: 18),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              // child: isLoading ? const ProductCardShimmer() : _buildProductGrid(),
               child: _buildProductGrid(),
             ),
           ],
@@ -397,66 +345,198 @@ class _HomeScreenState extends State<HomeScreen> {
       final filteredProducts = productsController.filteredProducts;
 
       if (filteredProducts.isEmpty) {
-        return Center(
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 40),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.shopping_bag_outlined,
-                size: 64,
-                color: AppStyles.whiteSmokeColor,
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppStyles.surface,
+                  borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+                  boxShadow: AppStyles.elevation1,
+                ),
+                child: const Icon(Icons.shopping_bag_outlined,
+                    size: 28, color: AppStyles.inkSecondary),
               ),
               const SizedBox(height: 16),
-              Text(
-                'No products found',
-                style: AppStyles.textStyle.copyWith(
-                  color: AppStyles.whiteSmokeColor,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 8),
+              Text('No products found', style: AppType.titleStrong),
+              const SizedBox(height: 6),
               Text(
                 productsController.getFilterDescription(),
-                style: AppStyles.textStyle.copyWith(
-                  color: AppStyles.whiteSmokeColor,
-                  fontSize: 14,
-                ),
+                style: AppType.meta,
+                textAlign: TextAlign.center,
               ),
             ],
           ),
         );
       }
 
-      return GridView.count(
-        physics: const NeverScrollableScrollPhysics(),
-        shrinkWrap: true,
-        crossAxisCount: 2,
-        crossAxisSpacing: 15,
-        mainAxisSpacing: 20,
-        childAspectRatio: 0.76,
-        children: filteredProducts.map((product) {
-          final imageUrl =
-              (product.imageUrls != null && product.imageUrls!.isNotEmpty)
-                  ? product.imageUrls!.first
-                  : AppMedia.welcomeImage;
-          return ProductCard(
-            productId: product.id,
-            imagePath: imageUrl,
-            title: product.title,
-            price: product.discountPrice ?? '0',
-            rating: product.rating,
-            oldPrice: product.originalPrice ?? '0',
-            onTap: () {
-              Get.to(
-                () => ProductDetail(
-                    productId: product.id, heroImageUrl: imageUrl),
-                transition: Transition.rightToLeftWithFade,
-                duration: const Duration(milliseconds: 800),
-              );
-            },
-          );
-        }).toList(),
-      );
+      return LayoutBuilder(builder: (context, constraints) {
+        const spacing = 14.0;
+        final cellWidth = (constraints.maxWidth - spacing) / 2;
+        return GridView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          itemCount: filteredProducts.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: 16,
+            mainAxisExtent: ProductCard.extentFor(
+                cellWidth, MediaQuery.textScalerOf(context)),
+          ),
+          itemBuilder: (context, index) {
+            final product = filteredProducts[index];
+            final imageUrl =
+                (product.imageUrls != null && product.imageUrls!.isNotEmpty)
+                    ? product.imageUrls!.first
+                    : AppMedia.welcomeImage;
+            return ProductCard(
+              productId: product.id,
+              imagePath: imageUrl,
+              title: product.title,
+              price: product.discountPrice ?? '0',
+              rating: product.rating,
+              oldPrice: product.originalPrice ?? '0',
+              onTap: () {
+                Get.to(
+                  () => ProductDetail(
+                      productId: product.id, heroImageUrl: imageUrl),
+                  transition: Transition.rightToLeftWithFade,
+                  duration: const Duration(milliseconds: 800),
+                );
+              },
+            );
+          },
+        );
+      });
     });
+  }
+}
+
+/// Search and filter as one control: a single rounded field with the
+/// filter as a ghost action inside it.
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.onSearch, required this.onFilter});
+
+  final VoidCallback onSearch;
+  final VoidCallback onFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 52,
+      decoration: BoxDecoration(
+        color: AppStyles.surface,
+        borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+        boxShadow: AppStyles.elevation1,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: 'Search products',
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onSearch,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    const Icon(FluentSystemIcons.ic_fluent_search_regular,
+                        size: 20, color: AppStyles.inkSecondary),
+                    const SizedBox(width: 10),
+                    Text('Search products',
+                        style: AppType.label.copyWith(
+                            color: AppStyles.inkTertiary,
+                            fontWeight: FontWeight.w500)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Container(width: 1, height: 24, color: AppStyles.hairline),
+          Semantics(
+            button: true,
+            label: 'Filters',
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onFilter,
+              child: const SizedBox(
+                width: 54,
+                height: 52,
+                child: Icon(FluentSystemIcons.ic_fluent_filter_regular,
+                    size: 20, color: AppStyles.ink),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.onSeeAll});
+
+  final String title;
+  final VoidCallback? onSeeAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: AppType.section)),
+          if (onSeeAll != null)
+            Semantics(
+              button: true,
+              label: 'See all ${title.toLowerCase()}',
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onSeeAll,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: [
+                      Text('See all',
+                          style: AppType.label
+                              .copyWith(color: AppStyles.inkSecondary)),
+                      const Icon(Icons.chevron_right_rounded,
+                          size: 18, color: AppStyles.inkSecondary),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroPlaceholder extends StatelessWidget {
+  const _HeroPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shimmer.fromColors(
+      baseColor: AppStyles.surfaceSunken,
+      highlightColor: AppStyles.surface,
+      child: Container(
+        height: 196,
+        decoration: BoxDecoration(
+          color: AppStyles.surfaceSunken,
+          borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+        ),
+      ),
+    );
   }
 }

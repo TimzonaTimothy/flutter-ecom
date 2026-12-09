@@ -142,9 +142,9 @@ class ProductFilterService {
       case 2:
         return 'Popular';
       case 3:
-        return 'Man';
+        return 'Men';
       case 4:
-        return 'Woman';
+        return 'Women';
       case 5:
         return 'Unisex';
       default:

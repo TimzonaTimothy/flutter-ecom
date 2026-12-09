@@ -1,5 +1,6 @@
 import 'package:fluentui_icons/fluentui_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../cart/controllers/cart_controller.dart';
@@ -9,6 +10,7 @@ import '../profile/views/profile_screen.dart';
 import '../wishlist/controllers/wishlist_controller.dart';
 import '../wishlist/views/wishlist.dart';
 import 'res/styles/app_styles.dart';
+import 'widgets/app_badge.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -38,6 +40,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
   }
 
   void _onItemTapped(int index) {
+    if (index != _selectedindex) HapticFeedback.selectionClick();
     setState(() {
       _selectedindex = index;
     });
@@ -82,91 +85,162 @@ class _BottomNavBarState extends State<BottomNavBar> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(
+        backgroundColor: AppStyles.bgColor,
         body: appScreens[_selectedindex],
-        bottomNavigationBar: Theme(
-          data: Theme.of(context).copyWith(
-            canvasColor: AppStyles.bgColor, // Forces background color
+        bottomNavigationBar: Obx(() {
+          final cartCount = cartController.cartItemCount;
+          final wishListCount = wishlistController.wishlistCount;
+          return _NavBar(
+            selectedIndex: _selectedindex,
+            onTap: _onItemTapped,
+            items: [
+              const _NavItemData(
+                label: 'Home',
+                icon: FluentSystemIcons.ic_fluent_home_regular,
+                activeIcon: FluentSystemIcons.ic_fluent_home_filled,
+              ),
+              _NavItemData(
+                label: 'Wishlist',
+                icon: FluentSystemIcons.ic_fluent_heart_regular,
+                activeIcon: FluentSystemIcons.ic_fluent_heart_filled,
+                badge: wishListCount,
+              ),
+              _NavItemData(
+                label: 'Cart',
+                icon: Icons.shopping_bag_outlined,
+                activeIcon: Icons.shopping_bag,
+                badge: cartCount,
+              ),
+              const _NavItemData(
+                label: 'Profile',
+                icon: FluentSystemIcons.ic_fluent_person_regular,
+                activeIcon: FluentSystemIcons.ic_fluent_person_filled,
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+
+class _NavItemData {
+  const _NavItemData({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+    this.badge = 0,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+  final int badge;
+}
+
+/// Bottom bar: the active tab expands into an accent pill with its label;
+/// the others are quiet icons. Badges share one style ([AppBadge]).
+class _NavBar extends StatelessWidget {
+  const _NavBar({
+    required this.items,
+    required this.selectedIndex,
+    required this.onTap,
+  });
+
+  final List<_NavItemData> items;
+  final int selectedIndex;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppStyles.surface,
+        borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppStyles.radiusLg)),
+        boxShadow: AppStyles.elevation2,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  flex: i == selectedIndex ? 3 : 2,
+                  child: _NavItem(
+                    data: items[i],
+                    selected: i == selectedIndex,
+                    onTap: () => onTap(i),
+                  ),
+                ),
+            ],
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1), // soft shadow
-                  offset: const Offset(0, -2), // shadow at the top
-                  blurRadius: 6,
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.data,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _NavItemData data;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = AppBadge(
+      count: data.badge,
+      onAccent: selected,
+      child: Icon(
+        selected ? data.activeIcon : data.icon,
+        size: 22,
+        color: selected ? AppStyles.ink : AppStyles.inkTertiary,
+      ),
+    );
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: data.badge > 0 ? '${data.label}, ${data.badge} items' : data.label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          height: 46,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: selected ? AppStyles.primaryColor : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppStyles.radiusPill),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              icon,
+              if (selected) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    data.label,
+                    style: AppType.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    softWrap: false,
+                  ),
                 ),
               ],
-            ),
-            child: Obx(() {
-              final cartCount = cartController.cartItemCount;
-              final wishListCount = wishlistController.wishlistCount;
-              return BottomNavigationBar(
-                currentIndex: _selectedindex,
-                onTap: _onItemTapped,
-                selectedItemColor: AppStyles.primaryColor,
-                unselectedItemColor: AppStyles.greColor,
-                showSelectedLabels: true,
-                items: [
-                  const BottomNavigationBarItem(
-                    icon: Icon(FluentSystemIcons.ic_fluent_home_regular),
-                    activeIcon: Icon(FluentSystemIcons.ic_fluent_home_filled),
-                    label: "Home",
-                  ),
-                   BottomNavigationBarItem(
-                    icon: Badge.count(
-                      backgroundColor: AppStyles.primaryColor,
-                      count: wishListCount,
-                      isLabelVisible: wishListCount > 0,
-                      child:  Icon(FluentSystemIcons.ic_fluent_heart_regular),
-                    ),
-                    // icon: Icon(FluentSystemIcons.ic_fluent_heart_regular),
-                    activeIcon: Icon(FluentSystemIcons.ic_fluent_heart_filled),
-                    label: "Wishlist",
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Badge.count(
-                      backgroundColor: AppStyles.primaryColor,
-                      count: cartCount,
-                      isLabelVisible: cartCount > 0,
-                      child: const Icon(Icons.shopping_cart_outlined),
-                    ),
-                    activeIcon: const Icon(Icons.shopping_cart),
-                    label: "Carts",
-                  ),
-                  const BottomNavigationBarItem(
-                    icon: Icon(FluentSystemIcons.ic_fluent_person_regular),
-                    activeIcon: Icon(FluentSystemIcons.ic_fluent_person_filled),
-                    label: "Profile",
-                  ),
-                ],
-              );
-            }),
-            // child: BottomNavigationBar(
-            //     currentIndex: _selectedindex,
-            //     onTap: _onItemTapped,
-            //     selectedItemColor: AppStyles.primaryColor,
-            //     unselectedItemColor: AppStyles.greColor,
-            //     showSelectedLabels: true,
-            //     items: [
-            //       const BottomNavigationBarItem(
-            //           icon: Icon(FluentSystemIcons.ic_fluent_home_regular),
-            //           activeIcon: Icon(FluentSystemIcons.ic_fluent_home_filled),
-            //           label: "Home"),
-            //       const BottomNavigationBarItem(
-            //           icon: Icon(FluentSystemIcons.ic_fluent_heart_regular),
-            //           activeIcon: Icon(FluentSystemIcons.ic_fluent_heart_filled),
-            //           label: "Wishlist"),
-            //       BottomNavigationBarItem(
-            //           icon: Badge.count(
-            //               count: 10,
-            //               child: const Icon(Icons.shopping_cart_outlined)),
-            //           activeIcon: const Icon(Icons.shopping_cart),
-            //           label: "Carts"),
-            //       const BottomNavigationBarItem(
-            //           icon: Icon(FluentSystemIcons.ic_fluent_person_regular),
-            //           activeIcon: Icon(FluentSystemIcons.ic_fluent_person_filled),
-            //           label: "Profile"),
-            //     ]),
+            ],
           ),
         ),
       ),

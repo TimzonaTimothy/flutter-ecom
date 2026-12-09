@@ -68,8 +68,8 @@ class WishlistController extends GetxController {
   }
 
   final Map<String, String> filterMap = {
-    'Man': 'men',
-    'Woman': 'women',
+    'Men': 'men',
+    'Women': 'women',
     'Unisex': 'unisex',
   };
 
@@ -80,8 +80,9 @@ class WishlistController extends GetxController {
         filterMap[filter]?.toLowerCase() ?? filter.toLowerCase();
 
     return wishlistItems.where((item) {
-      final type = item.productType?.toLowerCase() ?? '';
-      return type.contains(mappedFilter);
+      // Exact match: 'women'.contains('men') would put women's items under Men.
+      final type = item.productType?.trim().toLowerCase() ?? '';
+      return type == mappedFilter;
     }).toList();
   }
 

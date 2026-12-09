@@ -1,40 +1,52 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../res/styles/app_styles.dart';
+import 'category_scroller.dart';
+
 class CategoryShimmer extends StatelessWidget {
   const CategoryShimmer({super.key});
 
   @override
   Widget build(BuildContext context) {
-     return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: List.generate(5, (index) {
-            return Padding(
-              padding: const EdgeInsets.only(right: 20),
-              child: Column(
-                children: [
-                  Shimmer.fromColors(
-                    baseColor: Colors.grey.shade300,
-                    highlightColor: Colors.grey.shade100,
-                    child: CircleAvatar(
-                      backgroundColor: Colors.grey.shade300,
-                      radius: 26,
-                    ),
+    const size = CategoryScroller.tileSize;
+    return SizedBox(
+      height: size + 34,
+      child: Shimmer.fromColors(
+        baseColor: AppStyles.surfaceSunken,
+        highlightColor: AppStyles.surface,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: 6,
+          separatorBuilder: (_, __) => const SizedBox(width: 14),
+          itemBuilder: (_, __) => SizedBox(
+            width: size + 8,
+            child: Column(
+              children: [
+                Container(
+                  width: size,
+                  height: size,
+                  decoration: BoxDecoration(
+                    color: AppStyles.surfaceSunken,
+                    borderRadius: BorderRadius.circular(AppStyles.radiusMd),
                   ),
-                  const SizedBox(height: 5),
-                  Shimmer.fromColors(
-                    baseColor: Colors.grey.shade300,
-                    highlightColor: Colors.grey.shade100,
-                    child: Container(
-                      width: 40,
-                      height: 10,
-                      color: Colors.grey.shade300,
-                    ),
-                  )
-                ],
-              ),
-            );
-          }),));
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: 44,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: AppStyles.surfaceSunken,
+                    borderRadius: BorderRadius.circular(AppStyles.radiusPill),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
