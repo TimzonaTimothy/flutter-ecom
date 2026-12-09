@@ -50,7 +50,7 @@ void main() {
     (RouteNames.editProfile, 'Profile'),
     (RouteNames.passwordManager, 'Password Manager'),
     (RouteNames.wishlist, 'My Wishlist'),
-    (RouteNames.forgotPassword, 'Forgot Password'),
+    (RouteNames.forgotPassword, 'Forgot password'),
   ]) {
     testWidgets('$route opens without a pre-registered controller',
         (tester) async {

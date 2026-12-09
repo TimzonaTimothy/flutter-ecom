@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../base/bottom_nav_bar.dart';
 import '../../base/res/base_url.dart';
+import '../../base/utils/my_request.dart';
 import '../../base/utils/snackbar.dart';
 import '../../base/utils/token.dart';
 import '../service/auth_service.dart';
@@ -120,10 +121,9 @@ class LoginController extends GetxController {
         
         return;
       } else {
-        final data = jsonDecode(response.body);
-        final errorMessage = data['error']?['details']?['detail'] ??
-            data['detail'] ??
-            'Login failed';
+        // Covers wrong credentials, account lock (403) and rate limits (429).
+        final errorMessage = apiErrorMessage(response.body,
+            fallback: "Couldn't sign in. Please try again.");
 
         showFailureSnackbar(errorMessage);
         

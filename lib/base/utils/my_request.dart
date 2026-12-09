@@ -138,7 +138,7 @@ Future<bool> refreshAccessToken() async {
       try {
         final decoded = jsonDecode(response.body);
         if (decoded is Map) {
-          message = (decoded['detail'] ?? decoded['message'] ?? message).toString();
+          message = apiErrorMessage(decoded, fallback: message);
         }
       } catch (_) {
         // Proxies can return a non-JSON error page.
@@ -416,4 +416,46 @@ String extractErrorMessage(String responseBody) {
   } catch (_) {
     return "Failed to parse error.";
   }
+}
+
+
+/// A human-readable message from an API error body, whatever its shape:
+/// the `{"error": {"details": ...}}` envelope, a top-level `detail`, or
+/// field errors such as `{"email": ["Email is already in use."]}`.
+String apiErrorMessage(Object? body, {String fallback = 'Something went wrong. Please try again.'}) {
+  Object? decoded = body;
+  if (body is String) {
+    try {
+      decoded = jsonDecode(body);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  String? fromValue(Object? v) {
+    if (v == null) return null;
+    if (v is String) return v.trim().isEmpty ? null : v;
+    if (v is List) {
+      for (final item in v) {
+        final m = fromValue(item);
+        if (m != null) return m;
+      }
+      return null;
+    }
+    if (v is Map) {
+      for (final key in ['detail', 'message', 'non_field_errors']) {
+        final m = fromValue(v[key]);
+        if (m != null) return m;
+      }
+      if (v['error'] is Map) return fromValue((v['error'] as Map)['details']);
+      for (final entry in v.entries) {
+        if (entry.key == 'code' || entry.key == 'status_code') continue;
+        final m = fromValue(entry.value);
+        if (m != null) return m;
+      }
+    }
+    return null;
+  }
+
+  return fromValue(decoded) ?? fallback;
 }

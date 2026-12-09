@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../base/res/styles/app_styles.dart';
 import '../../base/utils/snackbar.dart';
+import '../../base/widgets/otp_input.dart';
 import '../../base/widgets/primary_button.dart';
 import '../controllers/verify_otp.dart';
 
@@ -16,12 +16,10 @@ class SignUpOtpCode extends StatefulWidget {
 }
 
 class _SignUpOtpCodeState extends State<SignUpOtpCode> {
+  static const _codeLength = 4;
+
   final otpController = Get.put(OtpController());
-
-  // replace dynamically
-  List<TextEditingController> otpControllers =
-      List.generate(4, (_) => TextEditingController());
-
+  final _code = TextEditingController();
   String email = '';
 
   @override
@@ -30,128 +28,98 @@ class _SignUpOtpCodeState extends State<SignUpOtpCode> {
     loadEmail();
   }
 
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
   Future<void> loadEmail() async {
     final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      email = prefs.getString("otp_email") ?? "";
-    });
+    if (!mounted) return;
+    setState(() => email = prefs.getString("otp_email") ?? "");
+  }
+
+  Future<void> _verify() async {
+    if (otpController.isLoading.value) return;
+    final code = _code.text;
+    if (code.length != _codeLength) {
+      showFailureSnackbar('Enter the $_codeLength-digit code.');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    final ok = await otpController.verifyOtp(email, code);
+    // Wrong or expired: clear the boxes so the next attempt starts fresh.
+    if (!ok && mounted) _code.clear();
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: AppStyles.bgColor,
-      appBar: AppBar(
-        backgroundColor: AppStyles.bgColor,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {
-            Get.back();
-          },
-        ),
-      ),
-      body: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: size.height * 0.02,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Text('Verify Code', style: AppStyles.headLineStyle1),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Center(
-              child: Text('Please enter the code we just sent to email',
-                  style: AppStyles.textStyle),
-            ),
-            Center(
-              child: Text(
-                email,
-                style: AppStyles.headLineStyle4
-                    .copyWith(color: AppStyles.blackColor),
-              ),
-            ),
-            SizedBox(height: size.height * 0.04),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                for (int i = 0; i < 4; i++)
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: SizedBox(
-                        height: size.width * 0.15,
-                        child: TextFormField(
-                          onChanged: (value) {
-                            if (value.length == 1) {
-                              FocusScope.of(context).nextFocus();
-                            }
-                          },
-                          controller: otpControllers[i],
-                          decoration: InputDecoration(
-                            hintText: '0',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10.0),
-                              borderSide: BorderSide.none,
-                            ),
-                            hintStyle: const TextStyle(color: Colors.black),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(
-                                vertical: 15, horizontal: 10),
-                          ),
-                          style: const TextStyle(
-                              color: Colors.black54,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15),
-                          textAlign: TextAlign.center,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(1),
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                        ),
-                      ),
-                    ),
+      appBar: AppBar(),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: AppStyles.surface,
+                    borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+                    boxShadow: AppStyles.elevation1,
                   ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Center(
-                child: Text("Didn't receive OTP?",
-                    style: AppStyles.headLineStyle4)),
-            const SizedBox(width: 4),
-            Center(
-                child: GestureDetector(
-              onTap: () => otpController.resendOtp(email),
-              child: Text("Resend code",
-                  style: AppStyles.headLineStyle4.copyWith(
-                      color: AppStyles.primaryColor,
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppStyles.primaryColor)),
-            )),
-            SizedBox(height: size.height * 0.06),
-            PrimaryButton(
-              verticalPadding: 10,
-              horizontalPadding: 10,
-              hasBackground: true,
-              text: 'Verify',
-              onTap: () {
-                String otp = otpControllers.map((c) => c.text).join();
-                if (otp.length == 4) {
-                  otpController.verifyOtp(email, otp);
-                } else {
-                  showFailureSnackbar("Enter complete 4-digit OTP.");
-                }
-              },
-            ),
-          ],
+                  child: const Icon(Icons.mark_email_unread_outlined,
+                      size: 30, color: AppStyles.ink),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text('Check your email',
+                  style: AppStyles.headLineStyle1, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              Text.rich(
+                TextSpan(
+                  text: 'Enter the $_codeLength-digit code we sent to\n',
+                  children: [
+                    TextSpan(
+                        text: email.isEmpty ? 'your email' : email,
+                        style: AppType.label),
+                  ],
+                ),
+                textAlign: TextAlign.center,
+                style: AppType.label.copyWith(
+                    color: AppStyles.inkSecondary,
+                    fontWeight: FontWeight.w500,
+                    height: 1.5),
+              ),
+              const SizedBox(height: 28),
+              Obx(() => OtpInput(
+                    controller: _code,
+                    length: _codeLength,
+                    enabled: !otpController.isLoading.value,
+                    onCompleted: (_) => _verify(),
+                  )),
+              const SizedBox(height: 8),
+              Text('The code expires in 10 minutes.',
+                  style: AppType.meta, textAlign: TextAlign.center),
+              const SizedBox(height: 28),
+              Obx(() => PrimaryButton(
+                    text: 'Verify',
+                    isLoading: otpController.isLoading.value,
+                    onTap: _verify,
+                  )),
+              const SizedBox(height: 8),
+              ResendCodeButton(
+                // Signing up just sent a code; the server enforces a cooldown.
+                onResend: () => otpController.resendOtp(email),
+              ),
+            ],
+          ),
         ),
       ),
     );

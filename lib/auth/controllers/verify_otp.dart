@@ -8,7 +8,8 @@ import '../views/sign_in.dart';
 class OtpController extends GetxController {
   var isLoading = false.obs;
 
-  Future<void> verifyOtp(String email, String otp) async {
+  /// Returns true when the account was activated.
+  Future<bool> verifyOtp(String email, String otp) async {
     isLoading.value = true;
 
     final res = await MyRequest(
@@ -26,17 +27,21 @@ class OtpController extends GetxController {
 
     if (res != null) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('email');
-      showSuccessSnackbar("OTP Verified. Account activated.");
+      await prefs.remove('otp_email');
+      showSuccessSnackbar("Email verified. You can sign in now.");
       Get.offAll(
         () => const SignInScreen(),
         transition: Transition.rightToLeftWithFade,
         duration: const Duration(milliseconds: 500),
       );
+      return true;
     }
+    return false;
   }
 
-  Future<void> resendOtp(String email) async {
+  /// Returns true when the request went through (the server answers the
+  /// same way whether or not a code was actually due).
+  Future<bool> resendOtp(String email) async {
     isLoading.value = true;
 
     final res = await MyRequest(
@@ -52,7 +57,9 @@ class OtpController extends GetxController {
     isLoading.value = false;
 
     if (res != null) {
-      showSuccessSnackbar("OTP resent successfully.");
+      showSuccessSnackbar("If a code was due, it's on its way.");
+      return true;
     }
+    return false;
   }
 }

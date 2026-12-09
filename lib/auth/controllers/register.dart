@@ -40,7 +40,7 @@ class RegisterController extends GetxController {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString("otp_email", email);
 
-        showSuccessSnackbar("Registration successful. Please login.");
+        showSuccessSnackbar("Account created. Check your email for a 4-digit code.");
         log('Registration success: ${response.body}');
         Get.offAll(
           () => const SignUpOtpCode(),
@@ -50,8 +50,8 @@ class RegisterController extends GetxController {
         isLoad.value = false;
         update();
       } else {
-        final error = jsonDecode(response.body);
-        showFailureSnackbar(error.toString());
+        showFailureSnackbar(apiErrorMessage(response.body,
+            fallback: "Couldn't create your account. Please try again."));
       }
     } catch (e) {
       log('Registration failed: $e');
@@ -96,7 +96,7 @@ class RegisterController extends GetxController {
 //         final prefs = await SharedPreferences.getInstance();
 //         await prefs.setString("otp_email", email);
 
-//         showSuccessSnackbar("Registration successful. Please login.");
+//         showSuccessSnackbar("Account created. Check your email for a 4-digit code.");
 //         log('Registration success: $res');
 //         Get.offAll(
 //           () => const SignUpOtpCode(),
