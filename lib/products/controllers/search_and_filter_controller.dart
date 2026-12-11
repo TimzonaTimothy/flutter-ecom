@@ -1,3 +1,4 @@
+import '../../base/utils/currency.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -545,7 +546,7 @@ class FilterController extends GetxController {
     }
 
     filters.add(
-        'Price: \$${priceRange.value.start.round()} - \$${priceRange.value.end.round()}');
+        'Price: ${Money.base(priceRange.value.start.round())} - ${Money.base(priceRange.value.end.round())}');
 
     if (selectedRating.value < ratings.length) {
       filters.add('Rating: ${ratings[selectedRating.value]}');

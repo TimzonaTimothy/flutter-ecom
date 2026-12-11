@@ -274,9 +274,11 @@ class SearchScreen extends StatelessWidget {
                   productId: product.id,
                   imagePath: imageUrl,
                   title: product.title,
-                  price: product.originalPrice.toString(),
+                  regularPrice: product.originalPrice.toString(),
+                  salePrice: product.discountPrice?.toString(),
                   rating: product.rating,
-                  oldPrice: product.discountPrice?.toString() ?? '',
+                  stock: product.stock,
+                  soldCount: product.soldCount,
                   onTap: () {
                     Get.to(
                       () => ProductDetail(productId: product.id, heroImageUrl: imageUrl),

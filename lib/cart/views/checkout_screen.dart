@@ -13,6 +13,7 @@ import '../models/cart_model.dart';
 import '../../order/views/payment_methods_screen.dart';
 import 'shipping_address_screen.dart';
 import 'shipping_type_screen.dart';
+import '../../base/utils/currency.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});
@@ -298,7 +299,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   Text(details, style: AppType.meta),
                   const SizedBox(height: 8),
                   Text(
-                    "\$${_getItemPrice(item).toStringAsFixed(2)}",
+                    Money.base(_getItemPrice(item)),
                     style: AppType.price.copyWith(fontSize: 15),
                   ),
                 ],

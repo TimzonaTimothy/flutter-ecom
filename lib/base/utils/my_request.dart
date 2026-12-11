@@ -10,6 +10,7 @@ import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../res/base_url.dart';
+import 'currency.dart';
 
 const fullUrl = baseUrl;
 const baseURLGeneral = fullUrl;
@@ -147,6 +148,8 @@ Future<bool> refreshAccessToken() async {
         showFailureSnackbar(message);
       }
       if (auth && response.statusCode == 401) {
+        // Guests have no session to refresh; the caller handles the null.
+        if (await AuthService.instance.getToken() == null) return null;
         if (_retryingAfterRefresh) {
           await AuthService.instance.removeTokens();
           return null;
@@ -180,8 +183,9 @@ Future<bool> refreshAccessToken() async {
     try {
       String? authToken = await AuthService.instance.getToken();
       Map<String, String> headers = {
+        ...Currency.headers,
         'Content-Type': 'application/json',
-        if (auth) 'Authorization': 'Bearer $authToken',
+        if (auth && authToken != null) 'Authorization': 'Bearer $authToken',
       };
       log('body: $body');
       log(Uri.parse('$baseURL/$path').toString());
@@ -220,13 +224,16 @@ Future<bool> refreshAccessToken() async {
   Future<String?> getApi() async {
     try {
       String? authToken = await AuthService.instance.getToken();
-      Map<String, String> headers = {'Authorization': 'Bearer $authToken'};
+      Map<String, String> headers = {
+        if (authToken != null) 'Authorization': 'Bearer $authToken'
+      };
 
       log('body: $body');
       log(Uri.parse('$baseURL/$path').toString());
 
       final response = await http
-          .get(Uri.parse('$baseURL/$path'), headers: auth ? headers : null)
+          .get(Uri.parse('$baseURL/$path'),
+              headers: {...Currency.headers, if (auth) ...headers})
           .timeout(const Duration(seconds: timeoutTime));
 
       log('response body: ${response.body}');
@@ -252,7 +259,9 @@ Future<bool> refreshAccessToken() async {
   Future<String?> putApi() async {
     try {
       String? authToken = await AuthService.instance.getToken();
-      Map<String, String> headers = {'Authorization': 'Bearer $authToken'};
+      Map<String, String> headers = {
+        if (authToken != null) 'Authorization': 'Bearer $authToken'
+      };
 
       log('body: $body');
       log(Uri.parse('$baseURL/$path').toString());
@@ -261,6 +270,7 @@ Future<bool> refreshAccessToken() async {
         Uri.parse('$baseURL/$path'),
         body: jsonEncode(body),
         headers: {
+          ...Currency.headers,
           "Content-Type": "application/json",
           if (auth) ...headers,
         },
@@ -290,8 +300,9 @@ Future<bool> refreshAccessToken() async {
     try {
       String? authToken = await AuthService.instance.getToken();
       Map<String, String> headers = {
+      ...Currency.headers,
       'Content-Type': 'application/json', 
-      if (auth) 'Authorization': 'Bearer $authToken',
+      if (auth && authToken != null) 'Authorization': 'Bearer $authToken',
     };
 
       log('body: $body');
@@ -325,11 +336,14 @@ Future<bool> refreshAccessToken() async {
   Future<String?> deleteApi() async {
     try {
       String? authToken = await AuthService.instance.getToken();
-      Map<String, String> headers = {'Authorization': 'Bearer $authToken'};
+      Map<String, String> headers = {
+        if (authToken != null) 'Authorization': 'Bearer $authToken'
+      };
       final response = await http.delete(
         Uri.parse('$baseURL/$path'),
         body: jsonEncode(body),
         headers: {
+          ...Currency.headers,
           "Content-Type": "application/json",
           if (auth) ...headers,
         },
@@ -360,6 +374,7 @@ Future<bool> refreshAccessToken() async {
     final request = http.MultipartRequest('POST', url);
     // request.headers.addAll(authHeader()); 
     request.headers.addAll({
+      ...Currency.headers,
       'Authorization': 'Bearer ${await AuthService.instance.getToken()}',
     });
 

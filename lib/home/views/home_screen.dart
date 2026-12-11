@@ -26,6 +26,7 @@ import '../../wishlist/controllers/wishlist_controller.dart';
 import 'location_screen.dart';
 import '../../products/views/product_search_screen.dart';
 import '../../base/utils/snackbar.dart';
+import '../../auth/service/auth_gate.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -101,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // Refresh all controllers' data
       await Future.wait([
         categoryController.fetchCategories(),
-        productsController.getProduct(),
+        productsController.refreshProducts(),
         wishlistController.fetchWishlist(),
         notificationController.fetchNotifications(),
         addressController.fetchAddresses(),
@@ -182,13 +183,15 @@ class _HomeScreenState extends State<HomeScreen> {
           label: 'Change delivery location',
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () {
-              Get.to(
+            onTap: () => AuthGate.require(
+              title: 'Sign in to set a delivery address',
+              message: 'Addresses are saved to your account for checkout.',
+              then: () async => Get.to(
                 const LocationScreen(),
                 transition: Transition.rightToLeftWithFade,
                 duration: const Duration(milliseconds: 500),
-              );
-            },
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -227,13 +230,15 @@ class _HomeScreenState extends State<HomeScreen> {
             button: true,
             label: 'Notifications',
             child: GestureDetector(
-              onTap: () {
-                Get.to(
+              onTap: () => AuthGate.require(
+                title: 'Sign in to see your notifications',
+                message: 'Order updates, price drops and offers show up here.',
+                then: () async => Get.to(
                   () => NotificationScreen(),
                   transition: Transition.rightToLeftWithFade,
                   duration: const Duration(milliseconds: 500),
-                );
-              },
+                ),
+              ),
               child: Container(
                 width: 46,
                 height: 46,
@@ -262,90 +267,159 @@ class _HomeScreenState extends State<HomeScreen> {
         color: AppStyles.ink,
         backgroundColor: AppStyles.surface,
         onRefresh: _onRefresh,
-        child: ListView(
-          padding: const EdgeInsets.only(top: 8, bottom: 28),
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _SearchField(
-                onSearch: () => Get.to(
-                  SearchScreen(),
-                  transition: Transition.rightToLeftWithFade,
-                  duration: const Duration(milliseconds: 500),
-                ),
-                onFilter: () => Get.to(
-                  const FilterScreen(),
-                  transition: Transition.rightToLeftWithFade,
-                  duration: const Duration(milliseconds: 500),
-                ),
+        // Load the next page when the shopper nears the end of the feed.
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification.metrics.extentAfter < 800) {
+              productsController.loadMore();
+            }
+            return false;
+          },
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.only(top: 8),
+                sliver: SliverList.list(children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _SearchField(
+                      onSearch: () => Get.to(
+                        SearchScreen(),
+                        transition: Transition.rightToLeftWithFade,
+                        duration: const Duration(milliseconds: 500),
+                      ),
+                      onFilter: () => Get.to(
+                        const FilterScreen(),
+                        transition: Transition.rightToLeftWithFade,
+                        duration: const Duration(milliseconds: 500),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Obx(() {
+                      final loading = categoryController.isLoading.value ||
+                          productsController.isLoad.value;
+                      final slides =
+                          loading ? const <HeroSlide>[] : _heroSlides();
+                      if (slides.isEmpty) return const _HeroPlaceholder();
+                      return ImageSliders(slides: slides);
+                    }),
+                  ),
+                  const SizedBox(height: 32),
+                  _SectionHeader(
+                    title: 'Shop by category',
+                    onSeeAll: () => Get.to(
+                      () => const CategoryList(),
+                      transition: Transition.rightToLeftWithFade,
+                      duration: const Duration(milliseconds: 500),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Obx(() {
+                    if (categoryController.isLoading.value) {
+                      return const CategoryShimmer();
+                    }
+                    final categories = categoryController.categories;
+                    return CategoryScroller(
+                      items: [
+                        for (final c in categories)
+                          {'label': c.title, 'slug': c.slug, 'image': c.image},
+                      ],
+                      onTap: (label) {
+                        final c = categories
+                            .firstWhereOrNull((c) => c.title == label);
+                        if (c != null) _openCategory(c.id, c.title);
+                      },
+                    );
+                  }),
+                  const SizedBox(height: 28),
+                  const _SectionHeader(title: 'Explore'),
+                  const SizedBox(height: 14),
+                  Obx(() => FilterChipsRow(
+                        filters: filters,
+                        selectedIndex:
+                            productsController.selectedFilterIndex.value,
+                        onSelected: productsController.applyFilter,
+                      )),
+                  const SizedBox(height: 18),
+                ]),
               ),
-            ),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Obx(() {
-                final loading = categoryController.isLoading.value ||
-                    productsController.isLoad.value;
-                final slides = loading ? const <HeroSlide>[] : _heroSlides();
-                if (slides.isEmpty) return const _HeroPlaceholder();
-                return ImageSliders(slides: slides);
-              }),
-            ),
-            const SizedBox(height: 32),
-            _SectionHeader(
-              title: 'Shop by category',
-              onSeeAll: () => Get.to(
-                () => const CategoryList(),
-                transition: Transition.rightToLeftWithFade,
-                duration: const Duration(milliseconds: 500),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: _buildProductGrid(),
               ),
-            ),
-            const SizedBox(height: 16),
-            Obx(() {
-              if (categoryController.isLoading.value) {
-                return const CategoryShimmer();
-              }
-              final categories = categoryController.categories;
-              return CategoryScroller(
-                items: [
-                  for (final c in categories)
-                    {'label': c.title, 'slug': c.slug, 'image': c.image},
-                ],
-                onTap: (label) {
-                  final c = categories.firstWhereOrNull((c) => c.title == label);
-                  if (c != null) _openCategory(c.id, c.title);
-                },
-              );
-            }),
-            const SizedBox(height: 28),
-            const _SectionHeader(title: 'Explore'),
-            const SizedBox(height: 14),
-            Obx(() => FilterChipsRow(
-                  filters: filters,
-                  selectedIndex: productsController.selectedFilterIndex.value,
-                  onSelected: productsController.applyFilter,
-                )),
-            const SizedBox(height: 18),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _buildProductGrid(),
-            ),
-          ],
+              SliverToBoxAdapter(child: _buildFeedFooter()),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  /// Under the grid: a spinner while the next page loads, a retry if it
+  /// failed, and a clear end once everything has been shown.
+  Widget _buildFeedFooter() {
+    return Obx(() {
+      final c = productsController;
+      if (c.isLoad.value || c.products.isEmpty) {
+        return const SizedBox(height: 28);
+      }
+      Widget child;
+      if (c.isLoadingMore.value) {
+        child = const SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(strokeWidth: 2.4),
+        );
+      } else if (c.loadFailed.value) {
+        child = TextButton.icon(
+          onPressed: c.loadMore,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: const Text("Couldn't load more. Tap to retry"),
+        );
+      } else if (!c.hasMore.value) {
+        child = Text("You've seen it all. Pull down for a fresh mix",
+            style: AppType.meta, textAlign: TextAlign.center);
+      } else {
+        child = const SizedBox(height: 24);
+      }
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        child: Center(child: child),
+      );
+    });
+  }
+
   Widget _buildProductGrid() {
     return Obx(() {
       if (productsController.isLoad.value) {
-        return const ProductCardShimmer();
+        return const SliverToBoxAdapter(child: ProductCardShimmer());
       }
 
       final filteredProducts = productsController.filteredProducts;
 
+      if (filteredProducts.isEmpty && productsController.loadFailed.value) {
+        return SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
+            child: Column(
+              children: [
+                Text("Couldn't load products", style: AppType.titleStrong),
+                TextButton(
+                  onPressed: productsController.getProduct,
+                  child: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+
       if (filteredProducts.isEmpty) {
-        return Padding(
+        return SliverToBoxAdapter(
+            child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 40),
           child: Column(
             children: [
@@ -370,16 +444,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-        );
+        ));
       }
 
-      return LayoutBuilder(builder: (context, constraints) {
+      return SliverLayoutBuilder(builder: (context, constraints) {
         const spacing = 14.0;
-        final cellWidth = (constraints.maxWidth - spacing) / 2;
-        return GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
+        final cellWidth = (constraints.crossAxisExtent - spacing) / 2;
+        return SliverGrid.builder(
           itemCount: filteredProducts.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
@@ -398,9 +469,11 @@ class _HomeScreenState extends State<HomeScreen> {
               productId: product.id,
               imagePath: imageUrl,
               title: product.title,
-              price: product.discountPrice ?? '0',
+              regularPrice: product.originalPrice,
+              salePrice: product.discountPrice,
               rating: product.rating,
-              oldPrice: product.originalPrice ?? '0',
+              stock: product.stock,
+              soldCount: product.soldCount,
               onTap: () {
                 Get.to(
                   () => ProductDetail(

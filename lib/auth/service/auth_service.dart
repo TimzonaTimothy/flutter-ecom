@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:ecom_app/onboarding/views/welcome_screen.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +10,10 @@ import '../../base/res/base_url.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../../base/utils/snackbar.dart';
 import '../views/sign_in.dart';
+import '../../base/bottom_nav_bar.dart';
+import '../../wishlist/controllers/wishlist_controller.dart';
+import 'auth_gate.dart';
+import '../../cart/controllers/cart_pricing_controller.dart';
 
 const fullUrl = baseUrl;
 const baseURLGeneral = fullUrl;
@@ -131,10 +134,20 @@ class AuthService extends GetxController {
     // Don't show the previous user's cart to the next one.
     if (Get.isRegistered<CartController>()) CartController.to.clearLocalCart();
 
+    if (Get.isRegistered<WishlistController>()) {
+      Get.find<WishlistController>().clearLocal();
+    }
+    AuthGate.reset();
+    if (Get.isRegistered<CartPricingController>()) {
+      CartPricingController.to.reset();
+    }
+
     _isAuthenticated.value = false;
     _tokenRefreshTimer?.cancel();
 
-    Get.offAll(() => const WelcomeScreen());
+    // Signed-out shoppers keep browsing as guests. Skip navigation while the
+    // app is still starting up; the splash screen decides where to go then.
+    if (_isInitialized.value) Get.offAll(() => const BottomNavBar());
 
     update();
   }
@@ -235,11 +248,8 @@ class AuthService extends GetxController {
   Future<bool> verifyTokenOnly() async {
     final token = await getToken();
 
-    if (token == null) {
-      Get.offAll(() => const WelcomeScreen());
-
-      return false;
-    }
+    // No token means a guest, which is a valid state, not an error.
+    if (token == null) return false;
 
     final url = Uri.parse('$baseURLGeneral/auth/jwt/verify/');
 

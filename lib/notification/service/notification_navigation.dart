@@ -10,7 +10,9 @@ bool openNotificationDestination(Map<String, dynamic> data) {
     Get.to(() => ProductDetail(productId: productId));
     return true;
   }
-  if ((type.startsWith('order_') || type == 'delivery_followup') &&
+  if ((type.startsWith('order_') ||
+          type == 'delivery_followup' ||
+          type == 'return_update') &&
       orderId != null) {
     Get.to(() => TrackOrderPage(orderId: orderId));
     return true;

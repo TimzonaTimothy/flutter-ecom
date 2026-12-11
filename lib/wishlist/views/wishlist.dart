@@ -7,6 +7,7 @@ import '../../base/utils/snackbar.dart';
 import '../../base/widgets/filter_card.dart';
 import '../../base/widgets/primary_button.dart';
 import '../../base/widgets/product_card.dart';
+import '../../products/models/audience_filter.dart';
 import '../../products/views/product_detail.dart';
 import '../controllers/wishlist_controller.dart';
 import '../models/wishlist_model.dart';
@@ -19,16 +20,14 @@ class WishListScreen extends StatefulWidget {
 }
 
 class _WishListScreenState extends State<WishListScreen> {
-  int selectedFilterIndex = 0;
+  // Tracked by name: the set of chips changes as items are added or removed.
+  String selectedFilter = AudienceFilter.all;
   late WishlistController wishlistController;
-
-  final List<String> filters = ['All', 'Men', 'Women', 'Unisex'];
 
   @override
   void initState() {
     super.initState();
     wishlistController = Get.find<WishlistController>();
-   
   }
 
   @override
@@ -43,7 +42,8 @@ class _WishListScreenState extends State<WishListScreen> {
               padding: const EdgeInsets.only(right: 16),
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppStyles.primaryColor,
                     borderRadius: BorderRadius.circular(50),
@@ -88,47 +88,52 @@ class _WishListScreenState extends State<WishListScreen> {
                     style: AppStyles.headLineStyle4,
                   ),
                   const SizedBox(height: 24),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: PrimaryButton(
-                                horizontalPadding: 10,
-                                text: "Continue Shopping",
-                                onTap: (){
-                  Get.to(
-                    const BottomNavBar(),
-                    transition: Transition.rightToLeftWithFade,
-                    duration: const Duration(milliseconds: 500),
-                  );
-                                }
-                              ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: PrimaryButton(
+                        horizontalPadding: 10,
+                        text: "Continue Shopping",
+                        onTap: () {
+                          Get.to(
+                            const BottomNavBar(),
+                            transition: Transition.rightToLeftWithFade,
+                            duration: const Duration(milliseconds: 500),
+                          );
+                        }),
+                  ),
                 ],
               ),
             );
           }
 
+          // Only offer chips that actually narrow this wishlist; a short list
+          // of one audience gets no filter row at all.
+          final filters = AudienceFilter.availableOptions(
+            controller.wishlistItems,
+            (WishlistModel item) => item.productType,
+          );
+          final activeFilter = filters.contains(selectedFilter)
+              ? selectedFilter
+              : AudienceFilter.all;
+
           return RefreshIndicator(
             onRefresh: controller.refreshWishlist,
             child: ListView(
-              shrinkWrap: true,
               padding: const EdgeInsets.only(bottom: 20, top: 20),
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 20),
-                  child: FilterChipsRow(
+                if (filters.isNotEmpty) ...[
+                  FilterChipsRow(
                     filters: filters,
-                    selectedIndex: selectedFilterIndex,
+                    selectedIndex: filters.indexOf(activeFilter),
                     onSelected: (index) {
-                      setState(() {
-                        selectedFilterIndex = index;
-                      });
+                      setState(() => selectedFilter = filters[index]);
                     },
                   ),
-                ),
-                const SizedBox(height: 20),
+                  const SizedBox(height: 20),
+                ],
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _buildProductGrid(),
+                  child: _buildProductGrid(activeFilter),
                 ),
               ],
             ),
@@ -138,10 +143,9 @@ class _WishListScreenState extends State<WishListScreen> {
     );
   }
 
-  Widget _buildProductGrid() {
-    final String selectedFilter = filters[selectedFilterIndex];
+  Widget _buildProductGrid(String filter) {
     final List<WishlistModel> filteredProducts =
-        wishlistController.getFilteredWishlistItems(selectedFilter);
+        wishlistController.getFilteredWishlistItems(filter);
 
     if (filteredProducts.isEmpty) {
       return Center(
@@ -171,7 +175,7 @@ class _WishListScreenState extends State<WishListScreen> {
     }
 
     return GridView.builder(
-      key: ValueKey<int>(selectedFilterIndex),
+      key: ValueKey<String>(filter),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -184,22 +188,24 @@ class _WishListScreenState extends State<WishListScreen> {
       itemBuilder: (context, index) {
         final product = filteredProducts[index];
 
-        final imageUrl = (product.imageUrls != null &&
-                product.imageUrls!.isNotEmpty)
-            ? product.imageUrls!.first
-            : 'https://via.placeholder.com/200';
+        final imageUrl =
+            (product.imageUrls != null && product.imageUrls!.isNotEmpty)
+                ? product.imageUrls!.first
+                : 'https://via.placeholder.com/200';
 
         return ProductCard(
           productId: product.id ?? 0,
           imagePath: imageUrl,
           title: product.title ?? 'Unknown Product',
-          price: product.discountPrice ?? '0',
-          rating: product.rating ?? 4.0,
-          oldPrice: product.originalPrice ?? '0',
+          regularPrice: product.originalPrice,
+          salePrice: product.discountPrice,
+          rating: product.rating ?? 0,
+          stock: product.stock,
           onTap: () {
             if (product.id != null) {
               Get.to(
-                () => ProductDetail(productId: product.id!, heroImageUrl: imageUrl),
+                () => ProductDetail(
+                    productId: product.id!, heroImageUrl: imageUrl),
                 transition: Transition.rightToLeftWithFade,
                 duration: const Duration(milliseconds: 500),
               );

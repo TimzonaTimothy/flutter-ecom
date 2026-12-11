@@ -8,6 +8,7 @@ import '../../base/utils/snackbar.dart';
 import '../controllers/order_controller.dart';
 import '../controllers/review_controller.dart';
 import '../models/order_model.dart';
+import '../../base/utils/currency.dart';
 
 class LeaveReviewPage extends StatefulWidget {
   final int? orderId;
@@ -15,12 +16,16 @@ class LeaveReviewPage extends StatefulWidget {
   final OrderProduct? product;
   final VoidCallback? onReviewSubmitted;
 
+  /// Currency the order was paid in, for showing the item's price.
+  final String? currency;
+
   const LeaveReviewPage({
     super.key,
     this.orderId,
     this.productId,
     this.product,
     this.onReviewSubmitted,
+    this.currency,
   });
 
   @override
@@ -461,7 +466,8 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
               ),
               const SizedBox(height: 4),
               Text(
-                '\$${currentProduct!.discountPrice ?? '0.00'}',
+                Money.local(currentProduct!.discountPrice,
+                    currency: widget.currency),
                 style: GoogleFonts.poppins(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,

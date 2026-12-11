@@ -151,8 +151,9 @@ Future<http.Response> _mockApi(http.Request request) async {
   }
   if (path.endsWith('/products/categories/')) return _respond([_category]);
   if (path.endsWith('/products/1/')) return _respond(_product);
-  if (path.endsWith('/products/'))
+  if (path.endsWith('/products/') || path.endsWith('/products/feed/'))
     return _respond({
+      'next': null,
       'results': [_product]
     });
   if (path.endsWith('/address/addresslist/')) return _respond([_address]);

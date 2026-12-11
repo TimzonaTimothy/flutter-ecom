@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:ecom_app/base/res/styles/app_styles.dart';
 import 'package:heroine/heroine.dart';
 import 'package:ecom_app/cart/controllers/cart_controller.dart';
@@ -5,6 +6,7 @@ import 'package:ecom_app/base/utils/app_settings.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'base/utils/currency.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,6 +41,14 @@ void main() async {
 
   prefs = await SharedPreferences.getInstance();
   await AppSettings.load();
+  // Cached rate before the first frame; fresh rate in the background. A
+  // first-ever launch in Nigeria waits for the API so prices aren't wrong.
+  await Currency.loadCached();
+  if (Currency.isReady) {
+    unawaited(Currency.refresh());
+  } else {
+    await Currency.refresh();
+  }
 
   Get.put(AuthService());
   // One cart for the whole app; screens use CartController.to.

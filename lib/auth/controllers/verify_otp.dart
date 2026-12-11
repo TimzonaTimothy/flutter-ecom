@@ -29,7 +29,7 @@ class OtpController extends GetxController {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('otp_email');
       showSuccessSnackbar("Email verified. You can sign in now.");
-      Get.offAll(
+      Get.off(
         () => const SignInScreen(),
         transition: Transition.rightToLeftWithFade,
         duration: const Duration(milliseconds: 500),

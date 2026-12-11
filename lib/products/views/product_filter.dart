@@ -1,3 +1,4 @@
+import '../../base/utils/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -53,9 +54,11 @@ class FilterScreen extends StatelessWidget {
               min: controller.filterOptions.value!.priceRange['min']?.toDouble() ?? 150.0,
               max: controller.filterOptions.value!.priceRange['max']?.toDouble() ?? 1000.0,
               divisions: 10,
+              // The range is in the catalogue's base currency (what the API
+              // filters on); labels show it in the shopper's currency.
               labels: RangeLabels(
-                controller.priceRange.value.start.round().toString(),
-                controller.priceRange.value.end.round().toString(),
+                Money.base(controller.priceRange.value.start.round()),
+                Money.base(controller.priceRange.value.end.round()),
               ),
               onChanged: (values) => controller.updatePriceRange(values),
             ),

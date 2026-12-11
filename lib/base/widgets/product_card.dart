@@ -7,14 +7,25 @@ import '../../base/res/styles/app_styles.dart';
 import '../../wishlist/controllers/wishlist_controller.dart';
 import 'product_image_viewer.dart';
 import 'retry_network_image.dart';
+import '../utils/currency.dart';
 
 class ProductCard extends StatelessWidget {
   final int productId;
   final String imagePath;
   final String title;
-  final String price;
+
+  /// The product's normal price.
+  final String? regularPrice;
+
+  /// The discounted price, when there is one.
+  final String? salePrice;
   final double rating;
-  final String oldPrice;
+
+  /// Units in stock; drives "Only 3 left" and "Sold out". Null hides them.
+  final int? stock;
+
+  /// Units sold; shown as "1.2k sold" once it is meaningful.
+  final int? soldCount;
   final VoidCallback? onTap;
 
   const ProductCard({
@@ -22,11 +33,35 @@ class ProductCard extends StatelessWidget {
     required this.productId,
     required this.imagePath,
     required this.title,
-    required this.price,
+    required this.regularPrice,
+    this.salePrice,
     required this.rating,
-    required this.oldPrice,
+    this.stock,
+    this.soldCount,
     required this.onTap,
   });
+
+  /// Below this many units, show "Only N left".
+  static const int lowStockAt = 5;
+
+  /// Don't show sold counts until they help ("3 sold" reads as unpopular).
+  static const int showSoldFrom = 10;
+
+  static String compactCount(int n) {
+    if (n < 1000) return '$n';
+    final k = n / 1000;
+    return '${k >= 10 ? k.toStringAsFixed(0) : k.toStringAsFixed(1).replaceAll('.0', '')}k';
+  }
+
+  /// The one stock/popularity line under the price, or null for none.
+  static (String, bool)? signalFor({int? stock, int? soldCount}) {
+    if (stock != null && stock <= 0) return ('Sold out', true);
+    if (stock != null && stock <= lowStockAt) return ('Only $stock left', true);
+    if (soldCount != null && soldCount >= showSoldFrom) {
+      return ('${compactCount(soldCount)} sold', false);
+    }
+    return null;
+  }
 
   static const double _inset = 6;
   static const double _textPadH = 10;
@@ -36,24 +71,30 @@ class ProductCard extends StatelessWidget {
   static double extentFor(double width, TextScaler scaler) {
     final title = scaler.scale(AppType.cardTitle.fontSize!) * 1.3 * 2;
     final price = scaler.scale(AppType.price.fontSize!) * 1.25;
+    final signal = scaler.scale(AppType.meta.fontSize!) * 1.4 + 2;
     const fixed = _inset * 2 + 10 + 6 + 12; // frame + gaps + bottom pad
-    return (width - _inset * 2) + title + price + fixed;
+    return (width - _inset * 2) + title + price + signal + fixed;
   }
 
   @override
   Widget build(BuildContext context) {
     final wishlistController = Get.find<WishlistController>();
-    final current = double.tryParse(price) ?? 0;
-    final before = double.tryParse(oldPrice) ?? 0;
-    // Products without a discount arrive with price '0'; show the regular
-    // price instead of "$0".
-    final hasDiscount = current > 0 && before > current;
-    final shownPrice = current > 0 ? price : oldPrice;
-    final showOldPrice = hasDiscount;
+    final regular = double.tryParse(regularPrice ?? '') ?? 0;
+    final sale = double.tryParse(salePrice ?? '') ?? 0;
+    final hasDiscount = sale > 0 && regular > sale;
+    final shownPrice = hasDiscount || regular <= 0 ? salePrice ?? '0' : regularPrice!;
+    final percentOff = hasDiscount ? ((1 - sale / regular) * 100).round() : 0;
+    final signal = signalFor(stock: stock, soldCount: soldCount);
+    final soldOut = stock != null && stock! <= 0;
 
     return _Pressable(
       onTap: onTap,
-      semanticLabel: '$title, \$$shownPrice',
+      semanticLabel: [
+        title,
+        Money.base(shownPrice),
+        if (percentOff > 0) '$percentOff% off',
+        if (signal != null) signal.$1,
+      ].join(', '),
       child: Container(
         decoration: BoxDecoration(
           color: AppStyles.surface,
@@ -81,14 +122,23 @@ class ProductCard extends StatelessWidget {
                           AppStyles.radiusLg - _inset),
                       child: ColoredBox(
                         color: AppStyles.surfaceSunken,
-                        child: RetryNetworkImage(
-                          imagePath,
-                          width: double.infinity,
-                          height: double.infinity,
+                        child: Opacity(
+                          opacity: soldOut ? 0.45 : 1,
+                          child: RetryNetworkImage(
+                            imagePath,
+                            width: double.infinity,
+                            height: double.infinity,
+                          ),
                         ),
                       ),
                     ),
                   ),
+                  if (percentOff >= 5)
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: _DiscountBadge(percent: percentOff),
+                    ),
                   Positioned(
                     top: 8,
                     right: 8,
@@ -133,12 +183,12 @@ class ProductCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.baseline,
                 textBaseline: TextBaseline.alphabetic,
                 children: [
-                  Text('\$$shownPrice', style: AppType.price),
-                  if (showOldPrice) ...[
+                  Text(Money.base(shownPrice), style: AppType.price),
+                  if (hasDiscount) ...[
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        '\$$oldPrice',
+                        Money.base(regularPrice),
                         style: AppType.meta.copyWith(
                           decoration: TextDecoration.lineThrough,
                           decorationColor: AppStyles.inkTertiary,
@@ -152,8 +202,52 @@ class ProductCard extends StatelessWidget {
                 ],
               ),
             ),
+            // Always reserve the line so cards in a row stay aligned.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  _textPadH - _inset, 0, _textPadH - _inset, 0),
+              child: SizedBox(
+                height: MediaQuery.textScalerOf(context)
+                        .scale(AppType.meta.fontSize!) *
+                    1.4,
+                child: signal == null
+                    ? null
+                    : Text(
+                        signal.$1,
+                        maxLines: 1,
+                        style: AppType.meta.copyWith(
+                          color: signal.$2
+                              ? AppStyles.danger
+                              : AppStyles.inkSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _DiscountBadge extends StatelessWidget {
+  const _DiscountBadge({required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppStyles.danger,
+        borderRadius: BorderRadius.circular(AppStyles.radiusPill),
+      ),
+      child: Text(
+        '-$percent%',
+        style: AppType.meta.copyWith(
+            fontSize: 11, color: Colors.white, fontWeight: FontWeight.w700),
       ),
     );
   }

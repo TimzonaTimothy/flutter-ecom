@@ -9,10 +9,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../auth/service/auth_service.dart';
 import '../../base/res/base_url.dart';
+import '../../base/utils/currency.dart';
 import '../../cart/controllers/address_controller.dart';
 import '../../cart/controllers/cart_controller.dart';
 import '../views/payment_success_screen.dart';
 import '../views/payment_webview.dart';
+import '../../cart/controllers/cart_pricing_controller.dart';
 
 final logger = Logger();
 
@@ -40,7 +42,8 @@ abstract class BasePaymentController extends GetxController {
       final response = await http.get(
         Uri.parse(
             '$baseURLGeneral/payments/verify-$gateway-payment/${Uri.encodeComponent(reference)}/'),
-        headers: {'Authorization': 'Bearer $token'},
+        headers: {
+              ...Currency.headers,'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode != 200 && response.statusCode != 400) {
         verificationUnavailable = true;
@@ -61,6 +64,10 @@ abstract class BasePaymentController extends GetxController {
   var isLoading = false.obs;
   var errorMessage = ''.obs;
 
+  /// Set when placing the order failed because the coupon can't be used
+  /// any more (expired, limit reached…); the screen then drops it.
+  bool couponRejected = false;
+
   Future<Map<String, dynamic>?> quoteCheckout() async {
     final cart = Get.find<CartController>();
     final addressId = Get.find<AddressController>().selectedAddress.value?.id;
@@ -78,9 +85,13 @@ abstract class BasePaymentController extends GetxController {
         .toList()
       ..sort();
 
+    final couponCode = Get.isRegistered<CartPricingController>()
+        ? CartPricingController.to.couponCode.value
+        : null;
     final draft = {
       'address': addressId,
       'order_products': items.map(jsonDecode).toList(),
+      if (couponCode != null) 'coupon_code': couponCode,
     };
     final quote = await _checkoutRequest('quote', draft);
     return quote == null ? null : {...quote, 'draft': draft};
@@ -154,6 +165,7 @@ abstract class BasePaymentController extends GetxController {
     String? key,
   }) async {
     errorMessage.value = '';
+    couponRejected = false;
     try {
       final token = await AuthService.instance.getToken();
       if (token == null) {
@@ -164,6 +176,7 @@ abstract class BasePaymentController extends GetxController {
           .post(
             Uri.parse('$baseURLGeneral/orders/$action/'),
             headers: {
+              ...Currency.headers,
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token',
               if (key != null) 'Idempotency-Key': key,
@@ -175,6 +188,7 @@ abstract class BasePaymentController extends GetxController {
         return jsonDecode(response.body) as Map<String, dynamic>;
       }
       errorMessage.value = _initiationError(response.body);
+      couponRejected = response.body.contains('"coupon_error"');
     } catch (_) {
       errorMessage.value = 'Could not reach checkout. Please try again.';
     }
@@ -223,6 +237,10 @@ abstract class BasePaymentController extends GetxController {
     if (!resume) {
       if (Get.isRegistered<CartController>()) {
         unawaited(Get.find<CartController>().fetchCartItems());
+        // The coupon has been used on this order.
+        if (Get.isRegistered<CartPricingController>()) {
+          CartPricingController.to.reset();
+        }
       }
       Get.offAll(() => PaymentSuccessScreen(
             orderId: orderId,
@@ -248,6 +266,9 @@ abstract class BasePaymentController extends GetxController {
               details.isNotEmpty &&
               details.first is String) {
             return details.first as String;
+          }
+          if (details is Map && details['message'] is String) {
+            return details['message'] as String;
           }
         }
         final message = data['message'] ?? data['detail'];
@@ -291,6 +312,7 @@ class PaystackPaymentController extends BasePaymentController {
           .post(
             Uri.parse('$baseURLGeneral/payments/initiate-paystack-payment/'),
             headers: {
+              ...Currency.headers,
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token',
             },
@@ -397,6 +419,7 @@ class FlutterwavePaymentController extends BasePaymentController {
           .post(
             Uri.parse('$baseURLGeneral/payments/initiate-flutterwave-payment/'),
             headers: {
+              ...Currency.headers,
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token',
             },
@@ -496,6 +519,7 @@ class StripePaymentController extends BasePaymentController {
           .post(
             Uri.parse('$baseURLGeneral/payments/initiate-stripe-payment/'),
             headers: {
+              ...Currency.headers,
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token',
             },

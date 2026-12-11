@@ -6,8 +6,15 @@ import 'package:get/get.dart';
 import '../../base/utils/my_request.dart';
 import '../models/cart_model.dart';
 import '../models/create_cart_model.dart';
+import '../../auth/service/auth_gate.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../products/models/product_model.dart';
 
-/// Single source of truth for the signed-in user's cart.
+/// Single source of truth for the cart.
+///
+/// Signed-in shoppers' carts live on the server. Guests' carts live on the
+/// device (SharedPreferences) with negative local ids, and are merged into
+/// the account when they sign in ([mergeGuestCart]).
 ///
 /// Registered once, permanently, in `main()`. Always access it with
 /// [CartController.to] — never `Get.put` it from a screen, or each screen
@@ -48,8 +55,82 @@ class CartController extends GetxController {
     });
   }
 
-  /// Fetch cart items from the API.
+  // ---------------------------------------------------------------------
+  // Guest cart (on the device)
+  // ---------------------------------------------------------------------
+
+  static const _guestKey = 'guest_cart';
+
+  bool get _isGuest => !AuthGate.isSignedIn;
+
+  Future<List<CartModel>> _readGuestCart() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final stored = prefs.getString(_guestKey);
+      if (stored == null) return [];
+      return (jsonDecode(stored) as List)
+          .whereType<Map<String, dynamic>>()
+          .map(CartModel.fromJson)
+          .toList();
+    } catch (e) {
+      log('Unreadable guest cart, starting fresh: $e');
+      return [];
+    }
+  }
+
+  Future<void> _saveGuestCart() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (cartItems.isEmpty) {
+      await prefs.remove(_guestKey);
+    } else {
+      await prefs.setString(
+          _guestKey, jsonEncode(cartItems.map((i) => i.toJson()).toList()));
+    }
+  }
+
+  int _nextGuestId() =>
+      cartItems.fold<int>(0, (low, i) => (i.id ?? 0) < low ? i.id! : low) - 1;
+
+  /// Moves the guest cart into the signed-in account. Lines the server can't
+  /// take (sold out, not enough stock) are reported back. Safe to call any
+  /// time: it does nothing when there is no guest cart. If the request fails
+  /// the guest cart is kept and merged on the next fetch.
+  Future<({int merged, int skipped})> mergeGuestCart() async {
+    final guest = await _readGuestCart();
+    if (guest.isEmpty || _isGuest) return (merged: 0, skipped: 0);
+    final response = await MyRequest('cart/merge/', {
+      'items': [
+        for (final item in guest)
+          if (item.product != null)
+            {
+              'product': item.product!.id,
+              'size': item.size ?? '',
+              'color': item.color ?? '',
+              'quantity': item.quantity ?? 1,
+            }
+      ],
+    }).init(showToast: false).postApi();
+    if (response == null) return (merged: 0, skipped: 0);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_guestKey);
+    final body = jsonDecode(response) as Map<String, dynamic>;
+    return (
+      merged: (body['merged'] as List? ?? []).length,
+      skipped: (body['skipped'] as List? ?? []).length,
+    );
+  }
+
+  /// Fetch cart items from the API (or the device, for guests).
   Future<bool> fetchCartItems() async {
+    if (_isGuest) {
+      final generation = ++_fetchGeneration;
+      final guest = await _readGuestCart();
+      if (generation == _fetchGeneration) cartItems.assignAll(guest);
+      isLoading.value = false;
+      return true;
+    }
+    // A guest cart left over from a failed merge is merged first.
+    await mergeGuestCart();
     final generation = ++_fetchGeneration;
     if (cartItems.isEmpty) isLoading.value = true;
     _errorMessage = null;
@@ -78,8 +159,11 @@ class CartController extends GetxController {
     }
   }
 
-  /// Add an item, then refresh the cart from the server once.
-  Future<bool> addToCart(CreateCartModel cartItem) async {
+  /// Add an item, then refresh the cart from the server once. Guests need
+  /// [product] so the cart can show it without the server.
+  Future<bool> addToCart(CreateCartModel cartItem,
+      {ProductModel? product}) async {
+    if (_isGuest) return _addGuestItem(cartItem, product);
     isMutating.value = true;
     _errorMessage = null;
     try {
@@ -101,12 +185,52 @@ class CartController extends GetxController {
     }
   }
 
+  Future<bool> _addGuestItem(CreateCartModel cartItem, ProductModel? product) async {
+    if (product == null) {
+      _errorMessage = 'Could not add this item. Please try again.';
+      return false;
+    }
+    final quantity = cartItem.quantity ?? 1;
+    final inCart = cartItems
+        .where((i) => i.product?.id == product.id)
+        .fold<int>(0, (sum, i) => sum + (i.quantity ?? 0));
+    if (product.stock > 0 && inCart + quantity > product.stock) {
+      _errorMessage = 'Only ${product.stock} left in stock.';
+      return false;
+    }
+    final existing =
+        findItem(product.id, size: cartItem.size, color: cartItem.color);
+    if (existing != null) {
+      _setQuantity(existing.id!, (existing.quantity ?? 0) + quantity);
+    } else {
+      cartItems.add(CartModel(
+        id: _nextGuestId(),
+        product: product,
+        quantity: quantity,
+        size: cartItem.size ?? '',
+        color: cartItem.color ?? '',
+      ));
+    }
+    await _saveGuestCart();
+    return true;
+  }
+
   /// Change an item's quantity optimistically; rolls back on failure.
   Future<bool> updateCartItem(int cartId, int quantity) async {
     final index = cartItems.indexWhere((item) => item.id == cartId);
     if (index == -1) {
       _errorMessage = 'Cart item not found';
       return false;
+    }
+    if (_isGuest) {
+      final stock = cartItems[index].product?.stock ?? 0;
+      if (stock > 0 && quantity > stock) {
+        _errorMessage = 'Only $stock left in stock.';
+        return false;
+      }
+      _setQuantity(cartId, quantity);
+      await _saveGuestCart();
+      return true;
     }
     final originalQuantity = cartItems[index].quantity;
     _setQuantity(cartId, quantity);
@@ -143,6 +267,10 @@ class CartController extends GetxController {
       return false;
     }
     final removed = cartItems.removeAt(index);
+    if (_isGuest) {
+      await _saveGuestCart();
+      return true;
+    }
 
     try {
       final response = await MyRequest(
@@ -165,6 +293,11 @@ class CartController extends GetxController {
 
   /// Clear all cart items on the server.
   Future<bool> clearCart() async {
+    if (_isGuest) {
+      cartItems.clear();
+      await _saveGuestCart();
+      return true;
+    }
     isMutating.value = true;
     _errorMessage = null;
     try {

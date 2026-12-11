@@ -11,6 +11,7 @@ class ProductSearchModel {
   final double rating;
   final String? productType;
   final int stock;
+  final int soldCount;
   final bool isAvailable;
   final CategorySearchModel category;
   final BrandSearchModel brand;
@@ -27,6 +28,7 @@ class ProductSearchModel {
     required this.rating,
     this.productType,
     required this.stock,
+    this.soldCount = 0,
     required this.isAvailable,
     required this.category,
     required this.brand,
@@ -57,6 +59,7 @@ class ProductSearchModel {
       rating: double.parse(json['rating'].toString()),
       productType: json['product_type'],
       stock: json['stock'],
+      soldCount: (json['sold_count'] as num?)?.toInt() ?? 0,
       isAvailable: json['is_available'],
       category: CategorySearchModel.fromJson(json['category']),
       brand: BrandSearchModel.fromJson(json['brand']),

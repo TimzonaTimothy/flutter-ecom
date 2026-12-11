@@ -5,6 +5,11 @@ import '../controllers/order_controller.dart';
 import '../models/order_model.dart';
 import 'order_help_screen.dart';
 import 'review_screen.dart';
+import 'package:intl/intl.dart';
+import '../../base/utils/snackbar.dart';
+import '../models/return_model.dart';
+import '../service/return_service.dart';
+import 'return_request_screen.dart';
 
 class TrackOrderPage extends StatefulWidget {
   final int? orderId;
@@ -18,6 +23,7 @@ class TrackOrderPage extends StatefulWidget {
 class _TrackOrderPageState extends State<TrackOrderPage> {
   late final OrderController controller;
   OrderModel? _order;
+  ReturnState? _returns;
   bool _loading = true;
   String? _error;
 
@@ -44,9 +50,14 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
     });
     try {
       final order = await controller.fetchOrder(widget.orderId!);
+      // Returns only exist for delivered orders; skip the call otherwise.
+      final returns = order?.deliveryStatus == 'Delivered' && !widget.isReceipt
+          ? await ReturnService.stateFor(widget.orderId!)
+          : null;
       if (!mounted) return;
       setState(() {
         _order = order;
+        _returns = returns;
         if (order == null)
           _error = 'Could not load this order. Please try again.';
       });
@@ -58,10 +69,22 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
     }
   }
 
+  Future<void> _startReturn() async {
+    final state = _returns;
+    if (state == null || _order == null) return;
+    final created = await Get.to<ReturnRequestModel>(
+        () => ReturnRequestScreen(order: _order!, state: state));
+    if (created != null && mounted) {
+      showSuccessSnackbar('Return requested. We\'ll review it shortly.');
+      await _load();
+    }
+  }
+
   Future<void> _review(OrderProduct product) async {
     final submitted = await Get.to<bool>(() => LeaveReviewPage(
           orderId: widget.orderId,
           product: product,
+          currency: _order?.currency,
         ));
     if (submitted == true && mounted) await _load();
   }
@@ -155,8 +178,18 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
                                   _order!.paymentStatus ?? 'Unknown'),
                               if (_order!.subtotal != null)
                                 _row('Subtotal', _money(_order!.subtotal)),
+                              if ((_order!.discount ?? 0) > 0)
+                                _row(
+                                    (_order!.couponCode ?? '').isEmpty
+                                        ? 'Discount'
+                                        : 'Discount (${_order!.couponCode})',
+                                    '-${_money(_order!.discount)}'),
                               if (_order!.shipping != null)
-                                _row('Shipping', _money(_order!.shipping)),
+                                _row(
+                                    'Shipping',
+                                    _order!.shipping == 0
+                                        ? 'Free'
+                                        : _money(_order!.shipping)),
                               if (_order!.tax != null)
                                 _row('Tax', _money(_order!.tax)),
                               Divider(color: AppStyles.bgColor),
@@ -202,11 +235,27 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
                           ),
                         ),
                         if (!widget.isReceipt) ...[
+                          for (final request in _returns?.returns ??
+                              const <ReturnRequestModel>[]) ...[
+                            const SizedBox(height: 16),
+                            ReturnStatusCard(request: request),
+                          ],
                           const SizedBox(height: 20),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: 10,
                             children: [
+                              if (_returns?.canReturn == true)
+                                OutlinedButton.icon(
+                                  style: _secondaryAction,
+                                  onPressed: _startReturn,
+                                  icon: const Icon(
+                                      Icons.assignment_return_outlined,
+                                      size: 20),
+                                  label: Text(_returns!.deadline == null
+                                      ? 'Return items'
+                                      : 'Return items (until ${DateFormat.MMMd().format(_returns!.deadline!.toLocal())})'),
+                                ),
                               if (_order!.id != null)
                                 OutlinedButton.icon(
                                   style: _secondaryAction,

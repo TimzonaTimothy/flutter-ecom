@@ -226,9 +226,11 @@ class ProductListByFilters extends StatelessWidget {
                           productId: product.id,
                     imagePath: imageUrl,
                     title: product.title,
-                    price: product.originalPrice?.toString() ?? '0',
+                    regularPrice: product.originalPrice.toString(),
+                    salePrice: product.discountPrice?.toString(),
                     rating: product.rating,
-                    oldPrice: product.discountPrice?.toString() ?? '0',
+                    stock: product.stock,
+                    soldCount: product.soldCount,
                     
                     onTap: () {
                       Get.to(() => ProductDetail(productId: product.id, heroImageUrl: imageUrl),

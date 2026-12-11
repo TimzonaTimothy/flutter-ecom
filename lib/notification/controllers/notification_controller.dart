@@ -4,6 +4,7 @@ import '../../base/utils/push_notification_service.dart';
 import '../../base/utils/snackbar.dart';
 import '../models/notification_models.dart';
 import '../service/notification_service.dart';
+import '../../auth/service/auth_gate.dart';
 
 
 // class NotificationController extends GetxController {
@@ -117,6 +118,11 @@ class NotificationController extends GetxController {
   }
 
   Future<void> fetchNotifications({bool unreadOnly = false}) async {
+    if (!AuthGate.isSignedIn) {
+      notifications.clear();
+      unreadCount.value = 0;
+      return;
+    }
     try {
       isLoading.value = true;
       final fetchedNotifications = await _service.getNotifications(unreadOnly: unreadOnly);

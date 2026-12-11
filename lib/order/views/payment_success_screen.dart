@@ -13,6 +13,7 @@ import '../../base/res/styles/app_styles.dart';
 import '../../base/widgets/primary_button.dart';
 import 'reciept_screen.dart';
 import 'track_order_screen.dart';
+import '../../base/utils/currency.dart';
 
 const fullUrl = baseUrl;
 const baseURLGeneral = fullUrl;
@@ -103,13 +104,11 @@ class _PaymentSuccessScreenState extends State<PaymentSuccessScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currency = widget.paymentMethod == 'Stripe' ? 'USD' : 'NGN';
-    String money(Object? value) {
-      final amount = double.tryParse('$value');
-      return amount == null
-          ? 'Unavailable'
-          : '$currency ${amount.toStringAsFixed(2)}';
-    }
+    // The order's own currency; the provider implies it until details load.
+    final currency = _orderDetails?['currency'] as String? ??
+        (widget.paymentMethod == 'Stripe' ? 'USD' : 'NGN');
+    String money(Object? value) =>
+        Money.local(value, currency: currency, fallback: 'Unavailable');
 
     final total = _orderDetails?['total'] ?? widget.amount;
 

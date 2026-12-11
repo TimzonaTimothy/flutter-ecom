@@ -7,6 +7,7 @@ import '../../auth/service/auth_service.dart';
 import '../../auth/service/http_interceptor.dart';
 import '../../base/res/base_url.dart';
 import '../models/profile_model.dart';
+import '../../auth/service/auth_gate.dart';
 
 class ProfileController extends GetxController {
   final Rx<UserModel?> userProfile = Rx<UserModel?>(null);
@@ -20,6 +21,7 @@ class ProfileController extends GetxController {
   }
 
   Future<void> fetchUserProfile() async {
+    if (!AuthGate.isSignedIn) return;
     try {
       isLoading.value = true;
       errorMessage.value = '';

@@ -10,6 +10,8 @@ class BrandProductModel {
       title: json['title'],
     );
   }
+
+  Map<String, dynamic> toJson() => {'id': id, 'title': title};
 }
 
 class CategoryProductModel {
@@ -24,6 +26,8 @@ class CategoryProductModel {
       title: json['title'],
     );
   }
+
+  Map<String, dynamic> toJson() => {'id': id, 'title': title};
 }
 
 
@@ -41,6 +45,7 @@ class ProductModel {
   final String? originalPrice;
   final String? discountPrice;
   final double rating;
+  final int soldCount;
   final String productType;
   final List<String>? colors;
   final List<String>? sizes;
@@ -61,6 +66,7 @@ class ProductModel {
     this.originalPrice,
     this.discountPrice,
     required this.rating,
+    this.soldCount = 0,
     required this.productType,
     this.colors,
     this.sizes,
@@ -83,7 +89,8 @@ class ProductModel {
       originalPrice: json['original_price'],
       discountPrice: json['discount_price'],
       rating: json['rating']?.toDouble() ?? 1.0,
-      productType: json['product_type'],
+      soldCount: (json['sold_count'] as num?)?.toInt() ?? 0,
+      productType: json['product_type'] ?? '',
       colors: (json['colors'] as List?)?.map((e) => e.toString()).toList(),
       sizes: (json['sizes'] as List?)?.map((e) => e.toString()).toList(),
       imageUrls: (json['imageUrls'] as List?)?.map((e) => e.toString()).toList(),
@@ -95,8 +102,8 @@ class ProductModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'category': category,
-      'brand': brand,
+      'category': category.toJson(),
+      'brand': brand.toJson(),
       'title': title,
       'slug': slug,
       'description': description,
@@ -106,6 +113,7 @@ class ProductModel {
       'original_price': originalPrice,
       'discount_price': discountPrice,
       'rating': rating,
+      'sold_count': soldCount,
       'product_type': productType,
       'colors': colors,
       'sizes': sizes,

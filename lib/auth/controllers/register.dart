@@ -42,7 +42,9 @@ class RegisterController extends GetxController {
 
         showSuccessSnackbar("Account created. Check your email for a 4-digit code.");
         log('Registration success: ${response.body}');
-        Get.offAll(
+        // Replace, don't clear the stack: after verifying and signing in the
+        // shopper returns to the screen they started from.
+        Get.off(
           () => const SignUpOtpCode(),
           transition: Transition.rightToLeftWithFade,
           duration: const Duration(milliseconds: 500),

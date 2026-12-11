@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../auth/service/auth_gate.dart';
+import '../../auth/service/auth_service.dart';
 import '../../auth/service/logout_helper.dart';
+import '../../base/widgets/primary_button.dart';
 import '../../base/res/app_info.dart';
 import '../../base/res/styles/app_styles.dart';
 import '../../base/utils/app_routes.dart';
+import '../../order/views/my_returns_screen.dart';
 import '../controllers/profile_controller.dart';
 import 'profile_tiles.dart';
 
@@ -19,6 +23,7 @@ class ProfileScreen extends StatelessWidget {
       backgroundColor: AppStyles.bgColor,
       appBar: AppBar(title: const Text('Profile')),
       body: Obx(() {
+        if (!AuthService.instance.isAuthenticated) return const _GuestProfile();
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -29,7 +34,8 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 Text(controller.errorMessage.value,
                     textAlign: TextAlign.center,
-                    style: AppType.label.copyWith(color: AppStyles.inkSecondary)),
+                    style:
+                        AppType.label.copyWith(color: AppStyles.inkSecondary)),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: controller.fetchUserProfile,
@@ -100,6 +106,11 @@ class ProfileScreen extends StatelessWidget {
                 icon: Icons.shopping_bag_outlined,
                 title: 'My Orders',
                 onTap: () => Get.toNamed(RouteNames.orders),
+              ),
+              ProfileTile(
+                icon: Icons.assignment_return_outlined,
+                title: 'Returns & Refunds',
+                onTap: () => Get.to(() => const MyReturnsScreen()),
               ),
               ProfileTile(
                 icon: Icons.location_on_outlined,
@@ -234,6 +245,78 @@ class _Avatar extends StatelessWidget {
       onForegroundImageError: hasPhoto ? (_, __) {} : null,
       child: Text(_initials,
           style: AppType.section.copyWith(color: AppStyles.ink)),
+    );
+  }
+}
+
+/// Profile tab for shoppers who haven't signed in: one clear call to action,
+/// plus the pages that don't need an account (help, policies).
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppStyles.surface,
+            borderRadius: BorderRadius.circular(AppStyles.radiusLg),
+            boxShadow: AppStyles.elevation1,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Welcome to ${AppInfo.name}', style: AppType.section),
+              const SizedBox(height: 6),
+              Text(
+                'Sign in to check out, track orders and keep your wishlist on every device.',
+                style: AppType.label.copyWith(
+                    color: AppStyles.inkTertiary, fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: PrimaryButton(text: 'Sign in', onTap: AuthGate.signIn),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: PrimaryButton(
+                  text: 'Create an account',
+                  isBorder: true,
+                  onTap: () => AuthGate.signIn(createAccount: true),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const ProfileSectionHeader('Support'),
+        ProfileGroup(children: [
+          ProfileTile(
+            icon: Icons.help_outline,
+            title: 'Help Center',
+            onTap: () => Get.toNamed(RouteNames.helpCenter),
+          ),
+          ProfileTile(
+            icon: Icons.privacy_tip_outlined,
+            title: 'Privacy Policy',
+            onTap: () => Get.toNamed(RouteNames.privacyPolicy),
+          ),
+          ProfileTile(
+            icon: Icons.description_outlined,
+            title: 'Terms & Conditions',
+            onTap: () => Get.toNamed(RouteNames.terms),
+          ),
+        ]),
+        const SizedBox(height: 20),
+        Center(
+          child:
+              Text('${AppInfo.name} v${AppInfo.version}', style: AppType.meta),
+        ),
+      ],
     );
   }
 }

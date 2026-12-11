@@ -1,3 +1,5 @@
+import '../../base/utils/currency.dart';
+
 int? _int(dynamic value) => value is int ? value : int.tryParse('$value');
 double? _double(dynamic value) =>
     value is num ? value.toDouble() : double.tryParse('$value');
@@ -17,6 +19,11 @@ class OrderModel {
   final double? subtotal; // Made nullable
   final double? shipping;
   final double? tax;
+  final double? discount;
+  final String? couponCode;
+
+  /// Currency of every amount on this order ("NGN" or "USD").
+  final String currency;
   final double? total; // Made nullable
   final String? deliveryStatus; // Made nullable
   final String? paymentMode;
@@ -37,6 +44,9 @@ class OrderModel {
     this.total,
     this.shipping,
     this.tax,
+    this.discount,
+    this.couponCode,
+    this.currency = 'USD',
     this.deliveryStatus,
     this.paymentStatus,
     this.paymentMode,
@@ -48,10 +58,7 @@ class OrderModel {
 
   String formatAmount(double? value) {
     if (value == null) return 'Unavailable';
-    final usesNaira =
-        ['paystack', 'flutterwave'].contains(paymentMode?.toLowerCase());
-    final symbol = usesNaira ? '₦' : r'$';
-    return '$symbol${value.toStringAsFixed(2)}';
+    return Money.local(value, currency: currency);
   }
 
   bool get canResumePayment =>
@@ -77,6 +84,9 @@ class OrderModel {
       total: _double(json['total']),
       shipping: _double(json['shipping']),
       tax: _double(json['tax']),
+      discount: _double(json['discount']),
+      couponCode: json['coupon_code'] as String?,
+      currency: json['currency'] as String? ?? 'USD',
       deliveryStatus: json['delivery_status'] as String?,
       paymentStatus: json['payment_status'] as String?,
       paymentMode: json['payment_mode'] as String?,

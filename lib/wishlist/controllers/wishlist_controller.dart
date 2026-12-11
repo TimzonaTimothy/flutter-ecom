@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
+import '../../auth/service/auth_gate.dart';
 import '../../auth/service/auth_service.dart';
 import '../../base/res/base_url.dart';
 import '../../base/utils/snackbar.dart';
 import '../models/wishlist_model.dart';
+import '../../products/models/audience_filter.dart';
 
 class WishlistController extends GetxController {
   final RxSet<int> favoriteProductIds = <int>{}.obs;
@@ -23,6 +25,10 @@ class WishlistController extends GetxController {
   }
 
   Future<void> fetchWishlist() async {
+    if (!AuthGate.isSignedIn) {
+      clearLocal();
+      return;
+    }
     isLoading.value = true;
 
     String? authToken = await AuthService.instance.getToken();
@@ -67,28 +73,28 @@ class WishlistController extends GetxController {
     await fetchWishlist();
   }
 
-  final Map<String, String> filterMap = {
-    'Men': 'men',
-    'Women': 'women',
-    'Unisex': 'unisex',
-  };
-
-  List<WishlistModel> getFilteredWishlistItems(String filter) {
-    if (filter == 'All') return wishlistItems;
-
-    final mappedFilter =
-        filterMap[filter]?.toLowerCase() ?? filter.toLowerCase();
-
-    return wishlistItems.where((item) {
-      // Exact match: 'women'.contains('men') would put women's items under Men.
-      final type = item.productType?.trim().toLowerCase() ?? '';
-      return type == mappedFilter;
-    }).toList();
-  }
+  List<WishlistModel> getFilteredWishlistItems(String filter) =>
+      AudienceFilter.apply(wishlistItems, filter, (item) => item.productType);
 
   bool isFavorite(int productId) => favoriteProductIds.contains(productId);
 
-  void toggleWishlist(int productId) async {
+  /// Guests are asked to sign in first; after signing in the item is saved
+  /// (never un-saved, in case it was already on their wishlist).
+  void toggleWishlist(int productId) {
+    if (!AuthGate.isSignedIn) {
+      AuthGate.require(
+        title: 'Sign in to save this item',
+        message: 'Your wishlist is kept on your account, on every device.',
+        then: () async {
+          if (!isFavorite(productId)) await _toggle(productId);
+        },
+      );
+      return;
+    }
+    _toggle(productId);
+  }
+
+  Future<void> _toggle(int productId) async {
     // Use the same endpoint structure that works
     final url = Uri.parse('$fullUrl/wishlist/toggle/?id=$productId');
     String? authToken = await AuthService.instance.getToken();
@@ -129,6 +135,12 @@ class WishlistController extends GetxController {
       print("Error toggling wishlist: $e");
       showFailureSnackbar('Network error. Please try again.');
     }
+  }
+
+  /// Drops the signed-out shopper's wishlist from memory.
+  void clearLocal() {
+    isLoading.value = false;
+    clearWishlist();
   }
 
   // Method to clear wishlist (useful for logout)

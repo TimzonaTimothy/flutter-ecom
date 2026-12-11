@@ -1,3 +1,4 @@
+import '../models/audience_filter.dart';
 import '../models/product_model.dart';
 
 enum FilterType {
@@ -54,7 +55,7 @@ class ProductFilterService {
         return FilterType.man;
       case 4:
         return FilterType.woman;
-        case 5:
+      case 5:
         return FilterType.unisex;
       default:
         return FilterType.all;
@@ -91,26 +92,17 @@ class ProductFilterService {
     return filteredProducts;
   }
 
-  List<ProductModel> _filterMen(List<ProductModel> products) {
-    return products.where((product) {
-      return product.productType.toLowerCase() == 'man' ||
-          product.productType.toLowerCase() == 'men';
-    }).toList();
-  }
+  // Unisex products also appear under Men and Women; see AudienceFilter.
+  List<ProductModel> _filterMen(List<ProductModel> products) =>
+      AudienceFilter.apply(products, AudienceFilter.men, (p) => p.productType);
 
-  List<ProductModel> _filterWomen(List<ProductModel> products) {
-    return products.where((product) {
-      return product.productType.toLowerCase() == 'woman' ||
-          product.productType.toLowerCase() == 'women';
-    }).toList();
-  }
+  List<ProductModel> _filterWomen(List<ProductModel> products) =>
+      AudienceFilter.apply(
+          products, AudienceFilter.women, (p) => p.productType);
 
-  List<ProductModel> _filterUnisex(List<ProductModel> products) {
-    return products.where((product) {
-      return product.productType.toLowerCase() == 'unisex';
-      //  || product.productType?.toLowerCase() == 'women';
-    }).toList();
-  }
+  List<ProductModel> _filterUnisex(List<ProductModel> products) =>
+      AudienceFilter.apply(
+          products, AudienceFilter.unisex, (p) => p.productType);
 
   // Get filter description
   String getFilterDescription(int index) {
@@ -122,11 +114,11 @@ class ProductFilterService {
       case 2:
         return 'Showing popular products';
       case 3:
-        return 'Showing products for men';
+        return 'Showing products for men, including unisex';
       case 4:
-        return 'Showing products for women';
+        return 'Showing products for women, including unisex';
       case 5:
-        return 'Showing products for unisex';
+        return 'Showing unisex products';
       default:
         return 'Showing all products';
     }

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../../base/utils/my_request.dart';
 import '../models/address_model.dart';
+import '../../auth/service/auth_gate.dart';
 
 class AddressController extends GetxController {
   static AddressController get to => Get.find();
@@ -24,6 +25,7 @@ class AddressController extends GetxController {
 
   /// Fetch all user addresses
   Future<bool> fetchAddresses() async {
+    if (!AuthGate.isSignedIn) return false;
     try {
       isLoading.value = true;
       _errorMessage = null;

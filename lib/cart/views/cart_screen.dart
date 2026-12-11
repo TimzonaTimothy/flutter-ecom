@@ -12,8 +12,11 @@ import '../../base/utils/snackbar.dart';
 import '../../home/views/home_screen.dart';
 import '../../products/views/product_detail.dart';
 import '../controllers/cart_controller.dart';
+import '../controllers/cart_pricing_controller.dart';
 import '../models/cart_model.dart';
 import 'checkout_screen.dart';
+import '../../auth/service/auth_gate.dart';
+import '../../base/utils/currency.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -24,6 +27,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   late CartController cartController;
+  final CartPricingController pricing = CartPricingController.to;
 
   final TextEditingController promoCodeController = TextEditingController();
 
@@ -33,6 +37,8 @@ class _CartScreenState extends State<CartScreen> {
     cartController = CartController.to;
     // Fetch cart items when screen loads
     _loadCartItems();
+    pricing.refreshSummary();
+    pricing.loadOffers();
   }
 
   // Future<void> _loadCartItems() async {
@@ -241,12 +247,12 @@ class _CartScreenState extends State<CartScreen> {
                         spacing: 6,
                         children: [
                           Text(
-                            "\$${getItemPrice(item).toStringAsFixed(2)}",
+                            Money.base(getItemPrice(item)),
                             style: AppType.price,
                           ),
                           if (hasDiscount)
                             Text(
-                              "\$${item.product!.originalPrice}",
+                              Money.base(item.product!.originalPrice),
                               style: AppType.meta.copyWith(
                                 decoration: TextDecoration.lineThrough,
                                 decorationColor: AppStyles.inkTertiary,
@@ -308,9 +314,13 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
+  /// Server-priced amounts are in the summary's currency.
+  String _money(double v) =>
+      Money.local(v, currency: pricing.summary.value?.currency);
+
   Widget _buildCartSummary() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       decoration: const BoxDecoration(
         color: AppStyles.surface,
         borderRadius:
@@ -319,69 +329,236 @@ class _CartScreenState extends State<CartScreen> {
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: promoCodeController,
-              textCapitalization: TextCapitalization.characters,
-              decoration: InputDecoration(
-                hintText: 'Promo code',
-                fillColor: AppStyles.bgColor,
-                prefixIcon: const Icon(Icons.local_offer_outlined, size: 20),
-                suffixIcon: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(72, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                    ),
-                    onPressed: () {
-                      final promoCode = promoCodeController.text.trim();
-                      if (promoCode.isNotEmpty) {
-                        // Implement promo code logic here
-                        showSuccessSnackbar("Promo code applied!");
-                      }
-                    },
-                    child: const Text('Apply'),
+        child: Obx(() {
+          final summary = pricing.summary.value;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (summary != null) ...[
+                _FreeShippingBar(summary: summary),
+                const SizedBox(height: 14),
+              ],
+              _buildCouponField(),
+              const SizedBox(height: 12),
+              if (summary == null)
+                _buildPriceRow(
+                  "Subtotal",
+                  Money.base(getCartSubTotal()),
+                  isBold: true,
+                )
+              else ...[
+                _buildPriceRow("Subtotal", _money(summary.subtotal)),
+                if (summary.discount > 0)
+                  _buildPriceRow(
+                    "Discount (${summary.couponCode})",
+                    "-${_money(summary.discount)}",
+                    valueColor: AppStyles.success,
                   ),
+                _buildPriceRow(
+                  "Shipping",
+                  summary.hasFreeShipping ? 'Free' : _money(summary.shipping),
+                  valueColor: summary.hasFreeShipping ? AppStyles.success : null,
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            _buildPriceRow(
-              "Subtotal",
-              "\$${getCartSubTotal().toStringAsFixed(2)}",
-              isBold: true,
-            ),
-            const SizedBox(height: 2),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Shipping and tax are calculated at checkout.',
-                  style: AppType.meta),
-            ),
-            const SizedBox(height: 16),
-            PrimaryButton(
-              text: 'Proceed to checkout',
-              onTap: () {
-                if (cartController.cartItems.isNotEmpty) {
-                  Get.to(
-                    const CheckoutPage(),
-                    transition: Transition.rightToLeftWithFade,
-                    duration: const Duration(milliseconds: 500),
+                _buildPriceRow("Tax", _money(summary.tax)),
+                const Divider(height: 18),
+                _buildPriceRow("Total", _money(summary.total), isBold: true),
+              ],
+              const SizedBox(height: 14),
+              PrimaryButton(
+                text: AuthGate.isSignedIn
+                    ? 'Proceed to checkout'
+                    : 'Sign in to check out',
+                onTap: () {
+                  if (cartController.cartItems.isEmpty) {
+                    showFailureSnackbar("Your cart is empty");
+                    return;
+                  }
+                  // Guests sign in here; their cart is merged into the
+                  // account and checkout opens straight after.
+                  AuthGate.require(
+                    title: 'Sign in to check out',
+                    message:
+                        'Your cart comes with you. We need an account for delivery and order updates.',
+                    then: () async => Get.to(
+                      const CheckoutPage(),
+                      transition: Transition.rightToLeftWithFade,
+                      duration: const Duration(milliseconds: 500),
+                    ),
                   );
-                } else {
-                  showFailureSnackbar("Your cart is empty");
-                }
-              },
-            ),
-          ],
-        ),
+                },
+              ),
+            ],
+          );
+        }),
       ),
     );
   }
 
-  Widget _buildPriceRow(String label, String value, {bool isBold = false}) {
+  /// Applied code as a removable chip; otherwise a field plus any offers the
+  /// shopper can tap to apply. Problems are explained inline, not in toasts.
+  Widget _buildCouponField() {
+    final code = pricing.couponCode.value;
+    final message = pricing.couponMessage.value;
+    final summary = pricing.summary.value;
+    final applied = code != null && summary?.couponCode == code;
+
+    Widget field;
+    if (code != null) {
+      field = Container(
+        padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+        decoration: BoxDecoration(
+          color: applied ? AppStyles.accentTint : AppStyles.bgColor,
+          borderRadius: BorderRadius.circular(AppStyles.radiusMd),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.local_offer_outlined,
+                size: 18, color: applied ? AppStyles.ink : AppStyles.inkTertiary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(code, style: AppType.titleStrong),
+                  if (applied && summary?.couponDescription != null)
+                    Text(summary!.couponDescription!, style: AppType.meta),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: pricing.removeCoupon,
+              child: const Text('Remove'),
+            ),
+          ],
+        ),
+      );
+    } else {
+      field = TextField(
+        controller: promoCodeController,
+        textCapitalization: TextCapitalization.characters,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _applyCode(promoCodeController.text),
+        decoration: InputDecoration(
+          hintText: 'Promo code',
+          fillColor: AppStyles.bgColor,
+          prefixIcon: const Icon(Icons.local_offer_outlined, size: 20),
+          suffixIcon: Padding(
+            padding: const EdgeInsets.all(6),
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(72, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              onPressed: pricing.isApplying.value
+                  ? null
+                  : () => _applyCode(promoCodeController.text),
+              child: pricing.isApplying.value
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Apply'),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final offers = pricing.offers.where((o) => o.code != code).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        field,
+        if (message != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Text(message,
+                style: AppType.meta.copyWith(color: AppStyles.danger)),
+          ),
+        if (offers.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () => _showOffers(offers),
+              icon: const Icon(Icons.card_giftcard_outlined, size: 18),
+              label: Text(offers.length == 1
+                  ? '1 offer available'
+                  : '${offers.length} offers available'),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _applyCode(String code) async {
+    FocusScope.of(context).unfocus();
+    if (!AuthGate.isSignedIn) {
+      // Codes are checked against the shopper's account (first order,
+      // one per customer), so they need one.
+      await AuthGate.require(
+        title: 'Sign in to use a promo code',
+        message: 'Your cart is kept, and the code is applied after you sign in.',
+        then: () async {
+          if (await pricing.applyCoupon(code)) promoCodeController.clear();
+        },
+      );
+      return;
+    }
+    if (await pricing.applyCoupon(code)) {
+      promoCodeController.clear();
+    }
+  }
+
+  void _showOffers(List<CouponOffer> offers) {
+    final subtotal = pricing.summary.value?.subtotal ?? getCartSubTotal();
+    Get.bottomSheet(
+      SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Available offers', style: AppType.section),
+              const SizedBox(height: 12),
+              for (final offer in offers)
+                Builder(builder: (context) {
+                  final short = offer.minSubtotal - subtotal;
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.local_offer_outlined),
+                    title: Text(offer.code, style: AppType.titleStrong),
+                    subtitle: Text(short > 0
+                        ? '${offer.description}\nSpend ${_money(short)} more to use it'
+                        : offer.description),
+                    isThreeLine: short > 0,
+                    trailing: TextButton(
+                      onPressed: short > 0
+                          ? null
+                          : () async {
+                              Get.back();
+                              await _applyCode(offer.code);
+                            },
+                      child: const Text('Apply'),
+                    ),
+                  );
+                }),
+            ],
+          ),
+        ),
+      ),
+      backgroundColor: AppStyles.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppStyles.radiusLg)),
+      ),
+    );
+  }
+
+  Widget _buildPriceRow(String label, String value,
+      {bool isBold = false, Color? valueColor}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -393,7 +570,9 @@ class _CartScreenState extends State<CartScreen> {
                   : AppType.label.copyWith(
                       color: AppStyles.inkSecondary,
                       fontWeight: FontWeight.w500)),
-          Text(value, style: isBold ? AppType.price : AppType.label),
+          Text(value,
+              style: (isBold ? AppType.price : AppType.label)
+                  .copyWith(color: valueColor)),
         ],
       ),
     );
@@ -445,5 +624,54 @@ class _CartScreenState extends State<CartScreen> {
   void dispose() {
     promoCodeController.dispose();
     super.dispose();
+  }
+}
+
+
+/// "Add $12.00 more for free shipping" with a progress bar; a clear
+/// confirmation once it is unlocked.
+class _FreeShippingBar extends StatelessWidget {
+  const _FreeShippingBar({required this.summary});
+
+  final CartSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final unlocked = summary.hasFreeShipping;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              unlocked ? Icons.check_circle_rounded : Icons.local_shipping_outlined,
+              size: 18,
+              color: unlocked ? AppStyles.success : AppStyles.ink,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                unlocked
+                    ? "You've unlocked free shipping"
+                    : 'Add ${Money.local(summary.amountToFreeShipping, currency: summary.currency)} more for free shipping',
+                style: AppType.label,
+              ),
+            ),
+          ],
+        ),
+        if (!unlocked) ...[
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppStyles.radiusPill),
+            child: LinearProgressIndicator(
+              value: summary.freeShippingProgress,
+              minHeight: 6,
+              backgroundColor: AppStyles.surfaceSunken,
+              color: AppStyles.ink,
+            ),
+          ),
+        ],
+      ],
+    );
   }
 }

@@ -8,6 +8,8 @@ import '../../base/widgets/primary_button.dart';
 import '../controllers/payment_controller.dart';
 import '../controllers/order_controller.dart';
 import '../models/order_model.dart';
+import '../../cart/controllers/cart_pricing_controller.dart';
+import '../../base/utils/currency.dart';
 
 class PaymentMethodsScreen extends StatefulWidget {
   final OrderModel? existingOrder;
@@ -23,7 +25,23 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
   Map<String, dynamic>? _quote;
   Map<String, dynamic>? _createdOrder;
 
-  String get _currency => selectedPaymentTypeIndex == 2 ? 'USD' : 'NGN';
+  /// The order's currency decides which providers can charge it.
+  String get _currency =>
+      _existingOrder?.currency ??
+      (_createdOrder?['currency'] ?? _quote?['currency'] ?? Currency.code)
+          as String;
+
+  List<int> get _availableMethods => [
+        for (var i = 0; i < paymentTypes.length; i++)
+          if (paymentTypes[i]['currency'] == _currency) i
+      ];
+
+  void _selectFirstAvailable() {
+    final available = _availableMethods;
+    if (available.isNotEmpty && !available.contains(selectedPaymentTypeIndex)) {
+      selectedPaymentTypeIndex = available.first;
+    }
+  }
   OrderModel? _existingOrder;
   bool _loadingOrder = false;
   bool _submitting = false;
@@ -45,17 +63,20 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     {
       "label": "PayStack",
       "icon": Icons.payment,
-      "description": "Pay in NGN with PayStack",
+      "description": "Pay in Naira with card, bank or USSD",
+      "currency": "NGN",
     },
     {
       "label": "Flutterwave",
       "icon": Icons.account_balance_wallet,
-      "description": "Pay in NGN with Flutterwave",
+      "description": "Pay in Naira with card, bank or USSD",
+      "currency": "NGN",
     },
     {
       "label": "Stripe",
       "icon": Icons.credit_card,
-      "description": "Pay in USD with Stripe",
+      "description": "Pay in US dollars by card",
+      "currency": "USD",
     },
   ];
 
@@ -83,6 +104,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     setState(() {
       _quote = quote;
       _loadingOrder = false;
+      _selectFirstAvailable();
       if (quote == null) _orderError = paystackController.errorMessage.value;
     });
   }
@@ -108,6 +130,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
         _orderError = 'Contact support to continue payment for this order.';
       } else if (_fixedMethodIndex >= 0) {
         selectedPaymentTypeIndex = _fixedMethodIndex;
+      } else {
+        _selectFirstAvailable();
       }
     });
   }
@@ -145,11 +169,13 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
               child: ListView.separated(
                 shrinkWrap: true,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: _fixedMethodIndex >= 0 ? 1 : paymentTypes.length,
+                itemCount:
+                    _fixedMethodIndex >= 0 ? 1 : _availableMethods.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 16),
                 itemBuilder: (context, position) {
-                  final index =
-                      _fixedMethodIndex >= 0 ? _fixedMethodIndex : position;
+                  final index = _fixedMethodIndex >= 0
+                      ? _fixedMethodIndex
+                      : _availableMethods[position];
                   return PaymentTypeCard(
                     label: paymentTypes[index]['label']!,
                     description: paymentTypes[index]['description']!,
@@ -213,16 +239,40 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
             _buildSummaryRow('Order', '#${order.id}'),
             if (order.shipping != null && order.tax != null) ...[
               _buildSummaryRow('Subtotal', _money(order.subtotal)),
-              _buildSummaryRow('Shipping', _money(order.shipping)),
+              if ((order.discount ?? 0) > 0)
+                _buildSummaryRow(
+                  'Discount${(order.couponCode ?? '').isEmpty ? '' : ' (${order.couponCode})'}',
+                  '-${_money(order.discount)}',
+                ),
+              _buildSummaryRow('Shipping',
+                  order.shipping == 0 ? 'Free' : _money(order.shipping)),
               _buildSummaryRow('Tax', _money(order.tax)),
             ],
             _buildSummaryRow('Total', _money(order.total), isTotal: true),
           ] else if ((_createdOrder ?? _quote) case final amounts?) ...[
             _buildSummaryRow('Subtotal', _money(amounts['subtotal'])),
-            _buildSummaryRow('Shipping', _money(amounts['shipping'])),
+            if ((double.tryParse('${amounts['discount']}') ?? 0) > 0)
+              _buildSummaryRow(
+                'Discount${amounts['coupon'] is Map ? ' (${amounts['coupon']['code']})' : ''}',
+                '-${_money(amounts['discount'])}',
+              ),
+            _buildSummaryRow(
+              'Shipping',
+              (double.tryParse('${amounts['shipping']}') ?? 1) == 0
+                  ? 'Free'
+                  : _money(amounts['shipping']),
+            ),
             _buildSummaryRow('Tax', _money(amounts['tax'])),
             const Divider(),
             _buildSummaryRow('Total', _money(amounts['total']), isTotal: true),
+            if (amounts['coupon_error'] is String)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  "Code not applied: ${amounts['coupon_error']}",
+                  style: const TextStyle(color: AppStyles.danger, fontSize: 13),
+                ),
+              ),
           ],
         ],
       ),
@@ -230,8 +280,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
   }
 
   String _money(Object? amount) {
-    final value = double.tryParse('$amount');
-    return value == null ? '—' : '$_currency ${value.toStringAsFixed(2)}';
+    return Money.local(amount, currency: _currency);
   }
 
   Widget _buildSummaryRow(String label, String amount, {bool isTotal = false}) {
@@ -271,7 +320,13 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
           final message = paystackController.errorMessage.value;
           showFailureSnackbar(
               message.isEmpty ? 'Could not place order.' : message);
-          if (message.startsWith('Prices changed.')) await _loadQuote();
+          if (paystackController.couponRejected) {
+            // Explained in the snackbar above; continue without the code.
+            await CartPricingController.to.removeCoupon();
+            await _loadQuote();
+          } else if (message.startsWith('Prices changed.')) {
+            await _loadQuote();
+          }
           return;
         }
 

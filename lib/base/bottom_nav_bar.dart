@@ -11,6 +11,8 @@ import '../wishlist/controllers/wishlist_controller.dart';
 import '../wishlist/views/wishlist.dart';
 import 'res/styles/app_styles.dart';
 import 'widgets/app_badge.dart';
+import '../auth/service/auth_gate.dart';
+import '../auth/service/auth_service.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -20,19 +22,38 @@ class BottomNavBar extends StatefulWidget {
 }
 
 class _BottomNavBarState extends State<BottomNavBar> {
-  final appScreens = [
-    const HomeScreen(),
-    const WishListScreen(),
-    const CartScreen(),
-    const ProfileScreen(),
-  ];
+  // The wishlist needs an account; guests see why and how to sign in.
+  // Profile handles the signed-out case itself (it keeps Help, Terms…).
+  Widget _screen(int index, bool signedIn) {
+    switch (index) {
+      case 1:
+        return signedIn
+            ? const WishListScreen()
+            : const _SignedOutTab(
+                title: 'My Wishlist',
+                child: SignedOutState(
+                  icon: Icons.favorite_border,
+                  title: 'Save what you love',
+                  message:
+                      'Sign in to keep a wishlist and get told when prices drop.',
+                ),
+              );
+      case 2:
+        // Guests have a cart on the device; sign-in is asked at checkout.
+        return const CartScreen();
+      case 3:
+        return const ProfileScreen();
+      default:
+        return const HomeScreen();
+    }
+  }
 
   //change index
   int _selectedindex = 0;
   final CartController cartController = CartController.to;
   final WishlistController wishlistController = Get.put(WishlistController());
 
-@override
+  @override
   void initState() {
     super.initState();
     cartController.fetchCartItems();
@@ -44,15 +65,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
     setState(() {
       _selectedindex = index;
     });
-
   }
-
 
   // Handle back button press
   Future<bool> _onWillPop() async {
-    
     if (_selectedindex == 0) {
-      
       bool exit = await showDialog(
         context: context,
         builder: (context) => AlertDialog(
@@ -86,7 +103,8 @@ class _BottomNavBarState extends State<BottomNavBar> {
       onWillPop: _onWillPop,
       child: Scaffold(
         backgroundColor: AppStyles.bgColor,
-        body: appScreens[_selectedindex],
+        body: Obx(() =>
+            _screen(_selectedindex, AuthService.instance.isAuthenticated)),
         bottomNavigationBar: Obx(() {
           final cartCount = cartController.cartItemCount;
           final wishListCount = wishlistController.wishlistCount;
@@ -124,6 +142,21 @@ class _BottomNavBarState extends State<BottomNavBar> {
   }
 }
 
+class _SignedOutTab extends StatelessWidget {
+  const _SignedOutTab({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppStyles.bgColor,
+      appBar: AppBar(title: Text(title), automaticallyImplyLeading: false),
+      body: child,
+    );
+  }
+}
 
 class _NavItemData {
   const _NavItemData({
@@ -157,8 +190,8 @@ class _NavBar extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: AppStyles.surface,
-        borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppStyles.radiusLg)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppStyles.radiusLg)),
         boxShadow: AppStyles.elevation2,
       ),
       child: SafeArea(

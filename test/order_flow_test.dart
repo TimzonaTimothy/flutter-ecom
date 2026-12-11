@@ -459,7 +459,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('NGN 65.00'), findsWidgets);
+      // A Paystack order is a Naira order.
+      expect(find.text('₦65'), findsWidgets);
       expect(find.text('Shirt'), findsOneWidget);
     },
         () => MockClient((request) async {
@@ -535,7 +536,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('#1'), findsOneWidget);
-      expect(find.text('USD 65.00'), findsOneWidget);
+      expect(find.text(r'$65.00'), findsOneWidget);
       expect(find.text('Stripe'), findsOneWidget);
       expect(find.text('PayStack'), findsNothing);
       expect(find.text('Continue payment'), findsOneWidget);
@@ -614,6 +615,10 @@ void main() {
       expect(tester.takeException(), isNull);
     },
         () => MockClient((request) async {
+              // Delivered orders also look up returns; that isn't a details call.
+              if (request.url.path.endsWith('/returns/')) {
+                return jsonResponse({'can_return': false, 'returns': []});
+              }
               if (request.url.path.contains('/single/')) {
                 detailsCalls++;
                 return jsonResponse(orderJson(1, 'Delivered'));

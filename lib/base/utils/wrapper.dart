@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../auth/service/auth_service.dart';
-import '../../auth/views/sign_in.dart';
-import '../../onboarding/views/welcome_screen.dart';
 import '../bottom_nav_bar.dart';
 import '../res/styles/app_styles.dart';
 
@@ -26,10 +24,10 @@ class _AppWrapperState extends State<AppWrapper> {
   Future<void> _initializeAuth() async {
     // Give AuthService time to initialize if needed
     await Future.delayed(const Duration(milliseconds: 500));
-    
+
     // Force a check of authentication status
     await AuthService.instance.checkAuthenticationStatus();
-    
+
     setState(() {
       _isInitializing = false;
     });
@@ -46,14 +44,8 @@ class _AppWrapperState extends State<AppWrapper> {
       );
     }
 
-    return GetBuilder<AuthService>(
-      builder: (authService) {
-        if (authService.isAuthenticated) {
-          return const BottomNavBar();
-        } else {
-          return const WelcomeScreen();
-        }
-      },
-    );
+    // Signed in or not, shoppers land in the store. Sign-in is asked for
+    // only when an action needs an account (see AuthGate).
+    return const BottomNavBar();
   }
 }

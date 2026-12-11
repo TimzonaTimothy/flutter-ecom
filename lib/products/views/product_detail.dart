@@ -26,6 +26,7 @@ import '../../order/views/review_screen.dart';
 import '../../wishlist/controllers/wishlist_controller.dart';
 import '../controllers/product_controller.dart';
 import '../models/product_model.dart';
+import '../../base/utils/currency.dart';
 
 class ProductDetail extends StatefulWidget {
   final int productId;
@@ -340,10 +341,11 @@ class _ProductDetailState extends State<ProductDetail> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text('\$$_price', style: AppType.price.copyWith(fontSize: 22)),
+                Text(Money.base(_price),
+                    style: AppType.price.copyWith(fontSize: 22)),
                 if (_hasDiscount) ...[
                   const SizedBox(width: 8),
-                  Text('\$${currentProduct!.originalPrice}',
+                  Text(Money.base(currentProduct!.originalPrice),
                       style: AppType.meta.copyWith(
                           fontSize: 14,
                           decoration: TextDecoration.lineThrough,
@@ -467,7 +469,8 @@ class _ProductDetailState extends State<ProductDetail> {
               children: [
                 Text('Price', style: AppType.meta),
                 const SizedBox(height: 2),
-                Text('\$${_price}', style: AppType.price.copyWith(fontSize: 20)),
+                Text(Money.base(_price),
+                    style: AppType.price.copyWith(fontSize: 20)),
               ],
             ),
             const Spacer(),
@@ -510,8 +513,10 @@ class _ProductDetailState extends State<ProductDetail> {
                               CartController.to.errorMessage ??
                                   "Couldn't remove from cart");
                     } else {
-                      // addToCart refreshes the cart itself.
-                      success = await CartController.to.addToCart(cartItem);
+                      // addToCart refreshes the cart itself. Guests' carts
+                      // are kept on the device, so they need the product.
+                      success = await CartController.to
+                          .addToCart(cartItem, product: currentProduct);
                       success
                           ? showSuccessSnackbar("Added to cart!")
                           : showFailureSnackbar(
@@ -708,9 +713,11 @@ class _ProductDetailState extends State<ProductDetail> {
           productId: product.id,
           imagePath: imageUrl,
           title: product.title ?? '',
-          price: product.originalPrice ?? '0',
+          regularPrice: product.originalPrice,
+          salePrice: product.discountPrice,
           rating: product.rating ?? 0,
-          oldPrice: product.discountPrice ?? '0',
+          stock: product.stock,
+          soldCount: product.soldCount,
           onTap: () {
             Get.to(
                 () => ProductDetail(

@@ -12,6 +12,8 @@ import '../../base/utils/snackbar.dart';
 import '../../base/utils/token.dart';
 import '../service/auth_service.dart';
 import '../views/sign_up_otp_code.dart';
+import '../service/auth_gate.dart';
+import '../../cart/controllers/cart_controller.dart';
 
 // class LoginController extends GetxController {
 //   var isLoad = false.obs;
@@ -112,7 +114,18 @@ class LoginController extends GetxController {
         await prefs.setInt("user_id", data['user']['id']);
         final uId = data['user']['id'];
         print('Login user id: $uId');
-        
+
+        // Move anything added to the cart before signing in into the account.
+        final merge = await CartController.to.mergeGuestCart();
+        if (merge.skipped > 0) {
+          showFailureSnackbar(merge.skipped == 1
+              ? "One item from your cart is out of stock and wasn't added."
+              : "${merge.skipped} items from your cart are out of stock and weren't added.");
+        }
+
+        // Started from a sign-in prompt: go back there and finish the action.
+        if (await AuthGate.completeSignIn()) return;
+
         Get.offAll(
           () => const BottomNavBar(),
           transition: Transition.rightToLeftWithFade,
