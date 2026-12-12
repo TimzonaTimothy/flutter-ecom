@@ -27,6 +27,9 @@ import 'location_screen.dart';
 import '../../products/views/product_search_screen.dart';
 import '../../base/utils/snackbar.dart';
 import '../../auth/service/auth_gate.dart';
+import '../../products/service/recently_viewed.dart';
+import '../../base/utils/currency.dart';
+import '../../base/widgets/retry_network_image.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -334,6 +337,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       },
                     );
                   }),
+                  const _RecentlyViewedRow(),
                   const SizedBox(height: 28),
                   const _SectionHeader(title: 'Explore'),
                   const SizedBox(height: 14),
@@ -611,5 +615,104 @@ class _HeroPlaceholder extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+
+/// Products the shopper opened recently, so they can get back to them.
+class _RecentlyViewedRow extends StatefulWidget {
+  const _RecentlyViewedRow();
+
+  @override
+  State<_RecentlyViewedRow> createState() => _RecentlyViewedRowState();
+}
+
+class _RecentlyViewedRowState extends State<_RecentlyViewedRow> {
+  @override
+  void initState() {
+    super.initState();
+    RecentlyViewed.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final items = RecentlyViewed.items.toList();
+      if (items.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  Expanded(
+                      child: Text('Recently viewed', style: AppType.section)),
+                  TextButton(
+                    onPressed: RecentlyViewed.clear,
+                    child: Text('Clear',
+                        style: AppType.label
+                            .copyWith(color: AppStyles.inkSecondary)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 168,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: items.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final product = items[index];
+                  final image = (product.imageUrls?.isNotEmpty ?? false)
+                      ? product.imageUrls!.first
+                      : AppMedia.welcomeImage;
+                  return GestureDetector(
+                    onTap: () => Get.to(
+                      () => ProductDetail(
+                          productId: product.id, heroImageUrl: image),
+                      transition: Transition.rightToLeftWithFade,
+                      duration: const Duration(milliseconds: 500),
+                    ),
+                    child: SizedBox(
+                      width: 112,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ClipRRect(
+                            borderRadius:
+                                BorderRadius.circular(AppStyles.radiusMd),
+                            child: ColoredBox(
+                              color: AppStyles.surfaceSunken,
+                              child: RetryNetworkImage(image,
+                                  width: 112, height: 112),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(product.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppType.meta),
+                          Text(
+                            Money.base(product.discountPrice ??
+                                product.originalPrice),
+                            style: AppType.label,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

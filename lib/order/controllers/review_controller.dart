@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../base/utils/snackbar.dart';
 import '../models/review_model.dart';
 import '../service/review_service.dart';
+import 'package:image_picker/image_picker.dart';
 
 class ReviewController extends GetxController {
   final RxBool isLoading = false.obs;
@@ -12,6 +13,24 @@ class ReviewController extends GetxController {
   final TextEditingController reviewController = TextEditingController();
   final Rxn<ReviewModel> existingReview = Rxn<ReviewModel>();
   final RxBool hasExistingReview = false.obs;
+
+  /// Photos picked for this review (replace any existing ones on submit).
+  final RxList<XFile> photos = <XFile>[].obs;
+  static const maxPhotos = 3;
+
+  Future<void> pickPhotos() async {
+    final room = maxPhotos - photos.length;
+    if (room <= 0) return;
+    try {
+      final picked = await ImagePicker().pickMultiImage(
+          maxWidth: 2000, imageQuality: 85, limit: room > 1 ? room : null);
+      photos.addAll(picked.take(room));
+    } catch (_) {
+      showFailureSnackbar("Couldn't open your photos.");
+    }
+  }
+
+  void removePhoto(XFile photo) => photos.remove(photo);
 
   @override
   void onClose() {
@@ -76,6 +95,7 @@ class ReviewController extends GetxController {
         review: reviewController.text.trim(),
         rating: rating.value,
         isUpdate: hasExistingReview.value,
+        photos: photos.toList(),
       );
 
       if (isClosed) return false;
@@ -87,7 +107,9 @@ class ReviewController extends GetxController {
         clearForm();
         return true;
       } else {
-        showFailureSnackbar('Failed to submit review. Please try again.');
+        showFailureSnackbar(ReviewService.lastError ??
+            'Failed to submit review. Please try again.');
+        ReviewService.lastError = null;
         return false;
       }
     } catch (e) {

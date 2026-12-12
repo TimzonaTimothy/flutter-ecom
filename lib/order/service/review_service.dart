@@ -4,9 +4,15 @@ import 'package:http/http.dart' as http;
 import '../../base/res/base_url.dart';
 import '../../auth/service/auth_service.dart';
 import '../models/review_model.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../base/utils/currency.dart';
+import '../../base/utils/my_request.dart';
 
 class ReviewService {
   static const String _baseUrl = baseUrl;
+
+  /// Shopper-facing reason the last submit failed, if the server gave one.
+  static String? lastError;
 
   static Future<Map<String, dynamic>?> submitReview({
     required int productId,
@@ -14,10 +20,42 @@ class ReviewService {
     required String review,
     required double rating,
     required bool isUpdate,
+    List<XFile> photos = const [],
   }) async {
     try {
       final headers = await AuthService.instance.getAuthHeaders();
       final url = Uri.parse('$_baseUrl/products/submit-review/$productId/');
+
+      if (photos.isNotEmpty) {
+        // Photos go as multipart; they replace any earlier ones.
+        final request = http.MultipartRequest(isUpdate ? 'PATCH' : 'POST', url)
+          ..headers.addAll({
+            ...Currency.headers,
+            'Authorization': headers['Authorization']!,
+          })
+          ..fields.addAll({
+            'product': '$productId',
+            'subject': subject,
+            'review': review,
+            'rating': '$rating',
+          });
+        for (final photo in photos) {
+          request.files.add(await http.MultipartFile.fromPath(
+            'photos',
+            photo.path,
+            filename: photo.name,
+          ));
+        }
+        final streamed =
+            await request.send().timeout(const Duration(seconds: 60));
+        final response = await http.Response.fromStream(streamed);
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          return jsonDecode(response.body) as Map<String, dynamic>;
+        }
+        lastError = apiErrorMessage(response.body,
+            fallback: "Couldn't upload your photos. Please try again.");
+        return null;
+      }
       
       final body = jsonEncode({
         'product': productId,

@@ -176,6 +176,10 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
                               const SizedBox(height: 6),
                               _row('Payment status',
                                   _order!.paymentStatus ?? 'Unknown'),
+                              if (_order!.estimatedDeliveryTo != null &&
+                                  (_order!.deliveryStatus == 'Pending' ||
+                                      _order!.deliveryStatus == 'Shipped'))
+                                _row('Arriving', _deliveryWindow(_order!)),
                               if (_order!.subtotal != null)
                                 _row('Subtotal', _money(_order!.subtotal)),
                               if ((_order!.discount ?? 0) > 0)
@@ -457,6 +461,13 @@ class _TrackOrderPageState extends State<TrackOrderPage> {
   }
 
   String _money(double? value) => _order!.formatAmount(value);
+
+  String _deliveryWindow(OrderModel order) {
+    final from = order.estimatedDeliveryFrom ?? order.estimatedDeliveryTo!;
+    final to = order.estimatedDeliveryTo!;
+    final f = DateFormat.MMMd();
+    return from == to ? f.format(to) : '${f.format(from)} – ${f.format(to)}';
+  }
   String _date(DateTime date) {
     final local = date.toLocal();
     return '${local.day}/${local.month}/${local.year}';

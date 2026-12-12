@@ -24,6 +24,10 @@ class OrderModel {
 
   /// Currency of every amount on this order ("NGN" or "USD").
   final String currency;
+
+  /// Delivery window promised at checkout.
+  final DateTime? estimatedDeliveryFrom;
+  final DateTime? estimatedDeliveryTo;
   final double? total; // Made nullable
   final String? deliveryStatus; // Made nullable
   final String? paymentMode;
@@ -47,6 +51,8 @@ class OrderModel {
     this.discount,
     this.couponCode,
     this.currency = 'USD',
+    this.estimatedDeliveryFrom,
+    this.estimatedDeliveryTo,
     this.deliveryStatus,
     this.paymentStatus,
     this.paymentMode,
@@ -87,6 +93,10 @@ class OrderModel {
       discount: _double(json['discount']),
       couponCode: json['coupon_code'] as String?,
       currency: json['currency'] as String? ?? 'USD',
+      estimatedDeliveryFrom:
+          DateTime.tryParse('${json['estimated_delivery_from'] ?? ''}'),
+      estimatedDeliveryTo:
+          DateTime.tryParse('${json['estimated_delivery_to'] ?? ''}'),
       deliveryStatus: json['delivery_status'] as String?,
       paymentStatus: json['payment_status'] as String?,
       paymentMode: json['payment_mode'] as String?,

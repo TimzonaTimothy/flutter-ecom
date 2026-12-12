@@ -96,6 +96,14 @@ class _RetentionPreferencesCardState extends State<RetentionPreferencesCard> {
                     ? null
                     : (value) => _update('delivery_followups', value),
               ),
+              SwitchListTile(
+                title: const Text('Cart reminders'),
+                subtitle: const Text(
+                    'One nudge if you leave items in your cart for a day'),
+                value: _preferences!['cart_reminders'] == true,
+                onChanged:
+                    _busy ? null : (value) => _update('cart_reminders', value),
+              ),
             ],
           ],
         ),

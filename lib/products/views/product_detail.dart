@@ -27,6 +27,8 @@ import '../../wishlist/controllers/wishlist_controller.dart';
 import '../controllers/product_controller.dart';
 import '../models/product_model.dart';
 import '../../base/utils/currency.dart';
+import 'delivery_estimate_row.dart';
+import '../service/recently_viewed.dart';
 
 class ProductDetail extends StatefulWidget {
   final int productId;
@@ -126,6 +128,7 @@ class _ProductDetailState extends State<ProductDetail> {
           _initializeWithProduct();
         }
       }
+      if (currentProduct != null) RecentlyViewed.record(currentProduct!);
     } catch (e) {
       print("Error fetching product: $e");
       // Handle error - maybe show error message or go back
@@ -353,6 +356,7 @@ class _ProductDetailState extends State<ProductDetail> {
                 ],
               ],
             ),
+            const DeliveryEstimateRow(),
             const SizedBox(height: 26),
             Text('Description', style: AppType.section.copyWith(fontSize: 16)),
             const SizedBox(height: 8),
@@ -602,7 +606,59 @@ class _ProductDetailState extends State<ProductDetail> {
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
           ),
+          if (review.photos.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (final url in review.photos)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () => _showReviewPhoto(url),
+                      child: ClipRRect(
+                        borderRadius:
+                            BorderRadius.circular(AppStyles.radiusSm),
+                        child: ColoredBox(
+                          color: AppStyles.surfaceSunken,
+                          child: RetryNetworkImage(url, width: 64, height: 64),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
+      ),
+    );
+  }
+
+  void _showReviewPhoto(String url) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(12),
+        child: Stack(
+          children: [
+            InteractiveViewer(
+              child: Center(
+                child: RetryNetworkImage(url,
+                    width: double.infinity, height: 480),
+              ),
+            ),
+            Positioned(
+              top: 4,
+              right: 4,
+              child: IconButton(
+                tooltip: 'Close',
+                color: Colors.white,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

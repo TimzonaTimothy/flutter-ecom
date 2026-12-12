@@ -9,6 +9,7 @@ import '../controllers/order_controller.dart';
 import '../controllers/review_controller.dart';
 import '../models/order_model.dart';
 import '../../base/utils/currency.dart';
+import 'dart:io';
 
 class LeaveReviewPage extends StatefulWidget {
   final int? orderId;
@@ -373,21 +374,65 @@ class _LeaveReviewPageState extends State<LeaveReviewPage> {
           },
         ),
         const SizedBox(height: 16),
-        GestureDetector(
-          onTap: () {
-            showFailureSnackbar('Photo upload coming soon!');
-          },
-          child: Row(
-            children: [
-              Icon(Icons.camera_alt_outlined, color: AppStyles.ink),
-              const SizedBox(width: 6),
-              Text(
-                'Add photo (optional)',
-                style: AppType.label,
-              ),
-            ],
-          ),
+        Text(
+          'Photos (optional, up to ${ReviewController.maxPhotos})',
+          style: AppStyles.headLineStyle4.copyWith(fontWeight: FontWeight.w500),
         ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final photo in controller.photos)
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+                    child: Image.file(File(photo.path),
+                        width: 76, height: 76, fit: BoxFit.cover),
+                  ),
+                  Positioned(
+                    top: -8,
+                    right: -8,
+                    child: IconButton.filled(
+                      iconSize: 14,
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Remove photo',
+                      onPressed: () => controller.removePhoto(photo),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ),
+                ],
+              ),
+            if (controller.photos.length < ReviewController.maxPhotos)
+              InkWell(
+                borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+                onTap: controller.pickPhotos,
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: AppStyles.surfaceSunken,
+                    borderRadius: BorderRadius.circular(AppStyles.radiusSm),
+                  ),
+                  child: const Icon(Icons.add_a_photo_outlined,
+                      color: AppStyles.ink),
+                ),
+              ),
+          ],
+        ),
+        if (controller.hasExistingReview.value &&
+            (controller.existingReview.value?.photos.isNotEmpty ?? false))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              controller.photos.isEmpty
+                  ? 'Your earlier photos stay unless you add new ones.'
+                  : 'New photos will replace your earlier ones.',
+              style: AppType.meta,
+            ),
+          ),
         if (controller.hasExistingReview.value)
           Container(
             margin: const EdgeInsets.only(top: 16),

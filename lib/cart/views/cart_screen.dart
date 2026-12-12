@@ -359,6 +359,29 @@ class _CartScreenState extends State<CartScreen> {
                   summary.hasFreeShipping ? 'Free' : _money(summary.shipping),
                   valueColor: summary.hasFreeShipping ? AppStyles.success : null,
                 ),
+                if (summary.deliveryLabel != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.local_shipping_outlined,
+                            size: 16, color: AppStyles.inkSecondary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            [
+                              summary.deliveryLabel!,
+                              if (summary.deliveryZone != null)
+                                summary.deliveryZone!,
+                              if (summary.deliveryIsEstimate)
+                                'estimate, set at checkout',
+                            ].join(' · '),
+                            style: AppType.meta,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 _buildPriceRow("Tax", _money(summary.tax)),
                 const Divider(height: 18),
                 _buildPriceRow("Total", _money(summary.total), isBold: true),

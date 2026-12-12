@@ -10,6 +10,8 @@ import '../../base/widgets/primary_button.dart';
 import '../../base/widgets/primary_input.dart';
 import '../../base/utils/app_routes.dart';
 import 'auth_validators.dart';
+import 'social_buttons.dart';
+import '../../retention/referral_service.dart';
 
 class SignUpSreen extends StatefulWidget {
   const SignUpSreen({super.key});
@@ -26,6 +28,7 @@ class _SignUpSreenState extends State<SignUpSreen> {
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController confirmPasswordController =
       TextEditingController();
+  final TextEditingController inviteCodeController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -41,6 +44,7 @@ class _SignUpSreenState extends State<SignUpSreen> {
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
+    inviteCodeController.dispose();
     super.dispose();
   }
 
@@ -52,6 +56,8 @@ class _SignUpSreenState extends State<SignUpSreen> {
     if (!valid || !isChecked) return;
     FocusScope.of(context).unfocus();
     TextInput.finishAutofillContext();
+    // Used automatically at the first sign-in, once the email is verified.
+    ReferralService.savePendingCode(inviteCodeController.text);
     registerController.registerUser(
       firstNameController.text.trim(),
       lastNameController.text.trim(),
@@ -162,6 +168,15 @@ class _SignUpSreenState extends State<SignUpSreen> {
                       hintText: 'Repeat your password',
                       obscureText: true,
                       autofillHints: const [AutofillHints.newPassword],
+                      textInputAction: TextInputAction.next,
+                    ),
+                  ),
+                  _field(
+                    'Invite code (optional)',
+                    PrimaryInput(
+                      controller: inviteCodeController,
+                      hintText: "A friend's code gets you money off",
+                      textCapitalization: TextCapitalization.characters,
                       textInputAction: TextInputAction.done,
                     ),
                   ),
@@ -213,7 +228,12 @@ class _SignUpSreenState extends State<SignUpSreen> {
                       onTap: () => _submit(registerController),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 18),
+                  SocialSignInButtons(
+                    beforeSignIn: () => ReferralService.savePendingCode(
+                        inviteCodeController.text),
+                  ),
+                  const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

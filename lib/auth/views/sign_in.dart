@@ -10,6 +10,7 @@ import '../../base/widgets/primary_input.dart';
 import '../controllers/login.dart';
 import 'auth_validators.dart';
 import 'forgot_password.dart';
+import 'social_buttons.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -123,7 +124,9 @@ class _SignInScreenState extends State<SignInScreen> {
                       onTap: _submit,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
+                  const SocialSignInButtons(),
+                  const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

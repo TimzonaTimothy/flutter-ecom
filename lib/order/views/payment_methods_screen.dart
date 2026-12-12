@@ -263,6 +263,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                   : _money(amounts['shipping']),
             ),
             _buildSummaryRow('Tax', _money(amounts['tax'])),
+            if (amounts['delivery'] is Map)
+              _buildSummaryRow(
+                  'Delivery', '${amounts['delivery']['label']}'),
             const Divider(),
             _buildSummaryRow('Total', _money(amounts['total']), isTotal: true),
             if (amounts['coupon_error'] is String)

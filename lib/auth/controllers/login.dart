@@ -5,15 +5,11 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../base/bottom_nav_bar.dart';
 import '../../base/res/base_url.dart';
 import '../../base/utils/my_request.dart';
 import '../../base/utils/snackbar.dart';
-import '../../base/utils/token.dart';
-import '../service/auth_service.dart';
 import '../views/sign_up_otp_code.dart';
-import '../service/auth_gate.dart';
-import '../../cart/controllers/cart_controller.dart';
+import '../service/sign_in_flow.dart';
 
 // class LoginController extends GetxController {
 //   var isLoad = false.obs;
@@ -100,38 +96,8 @@ class LoginController extends GetxController {
         showSuccessSnackbar("Login successful");
         log(response.body);
         
-        final data = jsonDecode(response.body);
-        
-        // Save tokens with remember me preference
-        await AuthService.instance.handleSuccessfulLogin(
-          data['access'], 
-          data['refresh'],
-          rememberMe: remember,
-        );
-
-        // Save user ID
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt("user_id", data['user']['id']);
-        final uId = data['user']['id'];
-        print('Login user id: $uId');
-
-        // Move anything added to the cart before signing in into the account.
-        final merge = await CartController.to.mergeGuestCart();
-        if (merge.skipped > 0) {
-          showFailureSnackbar(merge.skipped == 1
-              ? "One item from your cart is out of stock and wasn't added."
-              : "${merge.skipped} items from your cart are out of stock and weren't added.");
-        }
-
-        // Started from a sign-in prompt: go back there and finish the action.
-        if (await AuthGate.completeSignIn()) return;
-
-        Get.offAll(
-          () => const BottomNavBar(),
-          transition: Transition.rightToLeftWithFade,
-          duration: const Duration(milliseconds: 500),
-        );
-        
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        await finishSignIn(data, rememberMe: remember);
         return;
       } else {
         // Covers wrong credentials, account lock (403) and rate limits (429).

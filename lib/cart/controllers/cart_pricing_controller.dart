@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../auth/service/auth_gate.dart';
 import '../../base/utils/my_request.dart';
 import 'cart_controller.dart';
+import 'address_controller.dart';
 
 /// Server-priced cart: subtotal, coupon discount, shipping, tax and total,
 /// plus progress towards free shipping. The server does all the maths, so
@@ -22,6 +23,9 @@ class CartSummary {
     this.couponCode,
     this.couponDescription,
     this.couponError,
+    this.deliveryLabel,
+    this.deliveryZone,
+    this.deliveryIsEstimate = true,
   });
 
   final double subtotal;
@@ -37,6 +41,11 @@ class CartSummary {
   final String? couponCode;
   final String? couponDescription;
   final String? couponError;
+
+  /// "Arrives Dec 18–21" for the shopper's address (or a typical estimate).
+  final String? deliveryLabel;
+  final String? deliveryZone;
+  final bool deliveryIsEstimate;
 
   bool get hasFreeShipping => shipping == 0;
 
@@ -62,6 +71,9 @@ class CartSummary {
       couponCode: coupon is Map ? coupon['code'] as String? : null,
       couponDescription: coupon is Map ? coupon['description'] as String? : null,
       couponError: json['coupon_error'] as String?,
+      deliveryLabel: (json['delivery'] as Map?)?['label'] as String?,
+      deliveryZone: (json['delivery'] as Map?)?['zone'] as String?,
+      deliveryIsEstimate: (json['delivery'] as Map?)?['estimated'] != false,
     );
   }
 }
@@ -113,6 +125,11 @@ class CartPricingController extends GetxController {
     if (Get.isRegistered<CartController>()) {
       debounce(CartController.to.cartItems, (_) => refreshSummary(),
           time: const Duration(milliseconds: 350));
+    }
+    // Delivery fee and estimate depend on the chosen address.
+    if (Get.isRegistered<AddressController>()) {
+      ever(Get.find<AddressController>().selectedAddress,
+          (_) => refreshSummary());
     }
   }
 
@@ -204,10 +221,15 @@ class CartPricingController extends GetxController {
 
   Future<CartSummary?> _fetch(String? code) async {
     final generation = ++_generation;
-    final query = code == null || code.isEmpty
-        ? ''
-        : '?coupon=${Uri.encodeQueryComponent(code)}';
-    final body = await MyRequest('orders/cart-summary/$query', {}, true)
+    final addressId = Get.isRegistered<AddressController>()
+        ? Get.find<AddressController>().selectedAddress.value?.id
+        : null;
+    final query = Uri(queryParameters: {
+      if (code != null && code.isNotEmpty) 'coupon': code,
+      if (addressId != null) 'address': '$addressId',
+    }).query;
+    final body = await MyRequest(
+            'orders/cart-summary/${query.isEmpty ? '' : '?$query'}', {}, true)
         .init(showToast: false)
         .getApi();
     if (body == null || generation != _generation) return null;

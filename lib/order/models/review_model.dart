@@ -9,6 +9,9 @@ class ReviewModel {
   /// Reviewer display name from the API (e.g. "Amaka O."), if provided.
   final String? userName;
 
+  /// Shopper photo URLs (up to 3).
+  final List<String> photos;
+
   ReviewModel({
     this.id,
     required this.productId,
@@ -17,6 +20,7 @@ class ReviewModel {
     required this.rating,
     required this.createdAt,
     this.userName,
+    this.photos = const [],
   });
 
   factory ReviewModel.fromJson(Map<String, dynamic> json) {
@@ -28,6 +32,7 @@ class ReviewModel {
       rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       createdAt: DateTime.parse(json['created_date'] as String),
       userName: json['user_name'] as String?,
+      photos: (json['photos'] as List? ?? []).map((p) => '$p').toList(),
     );
   }
 
