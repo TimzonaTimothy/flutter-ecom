@@ -30,8 +30,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _initializeApp() async {
     try {
-      // Show splash for minimum 2 seconds
-      await Future.delayed(const Duration(seconds: 2));
+      // Keep the logo up only as long as start-up needs, with a short
+      // minimum so it doesn't flicker (it used to be a fixed 2 seconds).
+      final minimumShown = Future.delayed(const Duration(milliseconds: 600));
 
       // Retrieve user ID from AuthService
       final userId = await AuthService.instance.getUserId();
@@ -54,13 +55,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
       // Check if user has completed onboarding
       final hasSeenOnboarding = await _hasSeenOnboarding();
+      await minimumShown;
 
       if (!hasSeenOnboarding) {
         // First-time user - show onboarding
         Get.offAll(
           () => const OnboardingScreen(),
-          transition: Transition.rightToLeftWithFade,
-          duration: const Duration(milliseconds: 500),
+          transition: Transition.fadeIn,
+          duration: const Duration(milliseconds: 400),
         );
       } else {
         // User has seen onboarding - go to main app

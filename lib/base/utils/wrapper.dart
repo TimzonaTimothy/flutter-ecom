@@ -27,6 +27,7 @@ class _AppWrapperState extends State<AppWrapper> {
 
     // Force a check of authentication status
     await AuthService.instance.checkAuthenticationStatus();
+    if (!mounted) return;
 
     setState(() {
       _isInitializing = false;
